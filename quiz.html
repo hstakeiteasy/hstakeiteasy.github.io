@@ -448,11 +448,25 @@
     }
 
     function closeAnalysis() { 
-      document.body.style.overflow = 'auto'; document.documentElement.style.overflow = 'auto';
-      document.getElementById('analysisModal').classList.add('hidden'); document.getElementById('analysisModal').classList.remove('flex');
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      document.getElementById('analysisModal').classList.add('hidden');
+      document.getElementById('analysisModal').classList.remove('flex');
     }
     
-    function returnHome() { showScreen('home'); document.getElementById('dashRankDaily').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-white"></i>'; loadLeaderboard(); }
+    function returnHome() {
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      document.getElementById('analysisModal').classList.add('hidden');
+      document.getElementById('analysisModal').classList.remove('flex');
+      document.getElementById('feedbackModal').classList.add('hidden');
+      document.getElementById('feedbackModal').classList.remove('flex');
+
+      showScreen('home');
+      window.scrollTo(0, 0);
+      document.getElementById('dashRankDaily').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-white"></i>';
+      loadLeaderboard();
+    }
 
     // FEEDBACK FORM LOGIC WITH FORMSUBMIT.CO
     function openFeedback() {
@@ -463,7 +477,8 @@
     }
 
     function closeFeedback() {
-      document.body.style.overflow = 'auto'; document.documentElement.style.overflow = 'auto';
+      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
       document.getElementById('feedbackModal').classList.add('hidden');
       document.getElementById('feedbackModal').classList.remove('flex');
     }
