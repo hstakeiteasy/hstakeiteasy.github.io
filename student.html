@@ -3,553 +3,661 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz Challenge - HSTakeItEasy</title>
+  <title>Student Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    /* STOPS PULL-TO-REFRESH UNIVERSALLY ON MOBILE */
-    html, body { 
-      background-color: #f8fafc; 
-      overscroll-behavior: none !important; 
-      overscroll-behavior-y: none !important;
+    body { background-color: #f8fafc; padding-bottom: 90px; }
+    .page-section { display: none; }
+    .page-section.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .nav-center-btn { transform: translateY(-20px); box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4); }
+    
+    /* 🛡️ SMOOTH SCROLL & CUSTOM SCROLLBAR FOR ANALYSIS */
+    .smooth-scroll {
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
     }
-    
-    /* MODAL SCROLL PHYSICS - THICK SCROLLBAR FOR TOUCH */
-    .modal-scroll-area {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch; 
-      overscroll-behavior-y: contain; 
-      touch-action: pan-y;
+    .smooth-scroll::-webkit-scrollbar {
+      width: 5px;
     }
-
-    .modal-scroll-area::-webkit-scrollbar { width: 16px; }
-    .modal-scroll-area::-webkit-scrollbar-track { background: #f1f5f9; border-left: 1px solid #e2e8f0; }
-    .modal-scroll-area::-webkit-scrollbar-thumb { background: #818cf8; border-radius: 10px; border: 3px solid #f1f5f9; }
-    .modal-scroll-area::-webkit-scrollbar-thumb:active { background: #6366f1; }
-    
-    @keyframes glow { 0% { box-shadow: 0 0 5px rgba(99, 102, 241, 0.4); } 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.8), 0 0 30px rgba(99, 102, 241, 0.6); } }
-    .btn-glow { animation: glow 1.5s infinite alternate; }
-    
-    .quiz-option { transition: all 0.2s ease-in-out; }
-    .quiz-option.selected { border-color: #4f46e5 !important; background-color: #e0e7ff !important; font-weight: 800; color: #4f46e5; }
-    
-    .screen { display: none; animation: fadeIn 0.3s ease-in-out; }
-    .screen.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .smooth-scroll::-webkit-scrollbar-track {
+      background: #f8fafc;
+      border-radius: 10px;
+    }
+    .smooth-scroll::-webkit-scrollbar-thumb {
+      background: #c7d2fe;
+      border-radius: 10px;
+    }
+    .smooth-scroll::-webkit-scrollbar-thumb:hover {
+      background: #818cf8;
+    }
   </style>
 </head>
-<body class="text-gray-800 p-4 md:p-8 flex justify-center min-h-screen items-start pt-10">
+<body class="text-gray-800">
 
-  <div class="w-full max-w-md relative">
-    
-    <!-- Header -->
-    <div class="flex justify-between items-center mb-6 px-2">
-      <div>
-        <h1 class="text-2xl font-black text-gray-800 tracking-tight"><i class="fa-solid fa-brain text-indigo-600 mr-2"></i>Quiz Portal</h1>
-        <p class="text-xs text-gray-500 font-medium mt-1">Player: <span id="displayStudentName" class="text-indigo-600 font-bold">Loading...</span></p>
-        <p id="motivationalQuote" class="text-[11px] text-indigo-500 font-semibold mt-1 hidden"></p>
+  <!-- BEAUTIFUL GLOBAL LOADING SCREEN -->
+  <div id="globalLoader" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex flex-col justify-center items-center px-4 transition-opacity duration-300">
+    <div class="bg-white p-8 rounded-[2rem] shadow-2xl flex flex-col items-center max-w-sm w-full relative overflow-hidden border border-white/20">
+      <div class="absolute top-0 left-0 w-full h-1.5 bg-gray-100">
+        <div id="loaderProgressBar" class="h-full bg-blue-600 w-0"></div>
       </div>
-      <button onclick="returnToPortal()" class="w-10 h-10 bg-white rounded-full shadow-sm text-gray-400 hover:text-red-500 flex items-center justify-center transition border border-gray-100"><i class="fa-solid fa-xmark text-xl"></i></button>
+      <div class="w-20 h-20 bg-blue-50 text-blue-600 rounded-3xl flex items-center justify-center mb-5 shadow-inner relative">
+        <i class="fa-solid fa-graduation-cap text-4xl animate-bounce relative z-10"></i>
+        <div class="absolute inset-0 bg-blue-400 rounded-3xl animate-ping opacity-20"></div>
+      </div>
+      <h3 class="text-2xl font-black text-gray-800 mb-2 tracking-tight">Fetching Data</h3>
+      <p id="loaderMessage" class="text-sm text-gray-500 font-medium text-center mb-6 h-10 flex items-center justify-center transition-opacity duration-200">Connecting to secure portal...</p>
+      <div class="w-full bg-gray-100 rounded-full h-3 mb-3 overflow-hidden shadow-inner">
+        <div id="loaderProgressFill" class="bg-gradient-to-r from-blue-500 to-indigo-600 h-3 rounded-full w-0"></div>
+      </div>
+      <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Time Left: <span id="countdownTimer" class="text-blue-600 font-black text-sm">30</span>s</p>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="bg-blue-600 text-white p-6 rounded-b-[2rem] shadow-lg">
+    <div class="flex justify-between items-center mb-4">
+      <h1 id="greeting" class="text-xl font-light text-blue-100">Good Morning,</h1>
+      <div class="relative">
+        <button onclick="toggleStudentMenu()" class="text-white text-2xl focus:outline-none"><i class="fa-solid fa-bars"></i></button>
+        <div id="studentMenuDropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl hidden overflow-hidden z-50 text-gray-800 border border-gray-100">
+          <div class="px-4 py-3 border-b text-xs font-bold text-gray-400 uppercase tracking-wider">Account Settings</div>
+          <button onclick="logout()" class="w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 font-bold transition"><i class="fa-solid fa-power-off mr-2"></i> Log Out</button>
+        </div>
+      </div>
+    </div>
+    <h2 id="studentName" class="text-3xl font-extrabold tracking-tight">Student</h2>
+    <div class="mt-2 inline-block bg-blue-700/50 px-3 py-1 rounded-full border border-blue-500/30">
+      <p id="studentIdDisplay" class="text-blue-50 text-xs font-mono font-medium tracking-widest">ID: ...</p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="p-5">
+    
+    <!-- HOME PAGE -->
+    <div id="page-home" class="page-section active space-y-6">
+
+      <!-- CAROUSEL SECTION (UPDATED WITH 3 IMAGES) -->
+      <div class="relative w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-gray-50">
+        <div id="carouselInner" class="flex w-full transition-transform duration-500 ease-in-out">
+          <img src="https://raw.githubusercontent.com/hstakeiteasy/hstakeiteasy.github.io/refs/heads/main/static/1.jpg" alt="Slide 1" class="w-full h-auto object-contain flex-shrink-0 block">
+          <img src="https://raw.githubusercontent.com/hstakeiteasy/hstakeiteasy.github.io/refs/heads/main/static/2.jpg" alt="Slide 2" class="w-full h-auto object-contain flex-shrink-0 block">
+          <img src="https://raw.githubusercontent.com/hstakeiteasy/hstakeiteasy.github.io/refs/heads/main/static/3.png" alt="Slide 3" class="w-full h-auto object-contain flex-shrink-0 block">
+        </div>
+        <div class="absolute bottom-2 left-0 right-0 flex justify-center gap-1.5 z-10">
+          <button onclick="goToSlide(0)" class="w-2 h-2 rounded-full bg-blue-600 transition-all carousel-dot shadow-sm scale-110"></button>
+          <button onclick="goToSlide(1)" class="w-2 h-2 rounded-full bg-blue-600/40 transition-all carousel-dot shadow-sm"></button>
+          <button onclick="goToSlide(2)" class="w-2 h-2 rounded-full bg-blue-600/40 transition-all carousel-dot shadow-sm"></button>
+        </div>
+      </div>
+
+      <!-- Quote Section -->
+      <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-5 rounded-2xl border border-blue-100 relative overflow-hidden">
+        <i class="fa-solid fa-quote-left absolute -top-2 -left-2 text-6xl text-blue-500 opacity-10"></i>
+        <p id="dailyQuote" class="text-gray-700 font-medium italic text-center text-sm relative z-10">"Education is the most powerful weapon which you can use to change the world."</p>
+      </div>
+
+      <!-- CLICKABLE QUICK STATS BUTTONS -->
+      <div class="grid grid-cols-2 gap-4">
+        <button onclick="nav('marks'); toggleAcademicView('attendance');" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center hover:bg-purple-50 transition active:scale-95 w-full">
+          <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 mb-2"><i class="fa-solid fa-clipboard-user text-xl"></i></div>
+          <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Attendance</p>
+          <h3 id="homeAttendance" class="text-2xl font-black text-gray-800">--%</h3>
+          <p class="text-[10px] text-gray-400 mt-1">Since Joining</p>
+        </button>
+        
+        <button onclick="nav('marks'); toggleAcademicView('marks');" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center hover:bg-yellow-50 transition active:scale-95 w-full">
+          <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-600 mb-2"><i class="fa-solid fa-award text-xl"></i></div>
+          <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-1">Last Exam</p>
+          <h3 id="homeLastExamMark" class="text-2xl font-black text-gray-800">--/--</h3>
+          <p id="homeLastExamName" class="text-[10px] text-gray-400 mt-1 truncate w-full px-2">No exams yet</p>
+        </button>
+      </div>
+
+      <h3 class="font-bold text-gray-800 ml-1 mb-2 mt-4">Quick Links</h3>
+      <div class="grid grid-cols-3 gap-3">
+        <button onclick="window.open('https://hstakeiteasy.github.io/community', '_blank')" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center hover:bg-gray-50 transition active:scale-95">
+          <i class="fa-solid fa-users text-blue-500 text-2xl mb-2"></i>
+          <span class="text-xs font-bold text-gray-700">Community</span>
+        </button>
+        <button id="btn-class-materials" onclick="alert('Loading class materials...')" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center hover:bg-gray-50 transition active:scale-95 opacity-70">
+          <i class="fa-brands fa-google-drive text-green-500 text-2xl mb-2"></i>
+          <span class="text-xs font-bold text-gray-700">Class Content</span>
+        </button>
+        <button id="btn-common-resources" onclick="alert('Loading common resources...')" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center hover:bg-gray-50 transition active:scale-95 opacity-70">
+          <i class="fa-solid fa-folder-open text-orange-500 text-2xl mb-2"></i>
+          <span class="text-[11px] font-bold text-gray-700 text-center leading-tight">Common<br>Resources</span>
+        </button>
+        <button onclick="nav('fees')" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center hover:bg-gray-50 transition active:scale-95">
+          <i class="fa-solid fa-wallet text-red-500 text-2xl mb-2"></i>
+          <span class="text-xs font-bold text-gray-700">Fees</span>
+        </button>
+        <button onclick="nav('marks')" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center hover:bg-gray-50 transition active:scale-95">
+          <i class="fa-solid fa-award text-yellow-500 text-2xl mb-2"></i>
+          <span class="text-xs font-bold text-gray-700">Academics</span>
+        </button>
+        <button onclick="window.open('https://hstakeiteasy.github.io/quiz', '_blank')" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center hover:bg-gray-50 transition active:scale-95">
+          <i class="fa-solid fa-brain text-indigo-500 text-2xl mb-2"></i>
+          <span class="text-[11px] font-bold text-gray-700 text-center leading-tight mt-1">Quiz<br>Challenge</span>
+        </button>
+      </div>
+
+      <!-- Made with Love Footer -->
+      <div class="mt-8 text-center text-xs text-gray-400 font-medium">
+        Made with <i class="fa-solid fa-heart text-red-500 mx-1"></i> by Sumit Haldar
+      </div>
     </div>
 
-    <!-- 1. HOME / LEADERBOARD SCREEN -->
-    <div id="screen-home" class="screen active space-y-6 pb-24">
+    <!-- FEES PAGE -->
+    <div id="page-fees" class="page-section space-y-4">
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-red-100 flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500 font-medium">Total Pending Due</p>
+          <h3 id="totalDueAmount" class="text-3xl font-black text-red-500 mt-1 tracking-tight">₹0</h3>
+        </div>
+        <div class="bg-red-50 p-4 rounded-full"><i class="fa-solid fa-triangle-exclamation text-red-500 text-2xl"></i></div>
+      </div>
+      <h3 class="text-lg font-bold text-gray-800 ml-1 mt-6 mb-2">Bill History</h3>
+      <div id="billsList" class="space-y-3"><p class="text-gray-400 text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Loading bills...</p></div>
+    </div>
+
+    <!-- ACADEMICS PAGE (Marks & Attendance Toggle) -->
+    <div id="page-marks" class="page-section">
+      <div class="flex justify-center mb-6">
+        <div class="bg-white rounded-full p-1 shadow-sm border border-gray-100 flex w-full max-w-sm">
+          <button id="btnMarksView" onclick="toggleAcademicView('marks')" class="flex-1 py-2 text-sm font-bold rounded-full bg-blue-600 text-white shadow transition-all">Marks</button>
+          <button id="btnAttView" onclick="toggleAcademicView('attendance')" class="flex-1 py-2 text-sm font-bold rounded-full text-gray-500 hover:text-gray-800 transition-all">Attendance</button>
+        </div>
+      </div>
+      <div id="view-marks">
+        <div id="marksHistoryList" class="space-y-4 mb-8"><p class="text-gray-400 text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Loading marks...</p></div>
+      </div>
+      <div id="view-attendance" class="hidden">
+        <div id="attendanceHistoryList" class="space-y-2"><p class="text-gray-400 text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Loading attendance...</p></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 📊 TEST ANALYSIS MODAL (WITH SMOOTH SCROLL) -->
+  <div id="testAnalysisModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-[70] p-4 transition-opacity">
+    <div class="bg-white p-6 rounded-2xl w-full max-w-sm shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Decorative Header Bar -->
+      <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-indigo-500 to-purple-600"></div>
       
-      <div class="grid grid-cols-3 gap-3 mb-6">
-        <div class="bg-indigo-600 text-white rounded-2xl p-3 shadow-sm text-center flex flex-col justify-center">
-          <p class="text-[10px] font-bold uppercase tracking-wider mb-0.5 opacity-80">Daily</p>
-          <p id="dashRankDaily" class="text-xl font-black">#--</p>
-          <p id="dashScoreDaily" class="text-[10px] font-medium opacity-80 mb-2">-- pts</p>
-          <div class="bg-black/20 rounded-lg py-1 mt-auto">
-            <p class="text-[7px] font-bold uppercase opacity-70 mb-0.5">Resets In</p>
-            <p id="timerDailyReset" class="text-[9px] font-mono font-bold tracking-wider text-indigo-100">--:--:--</p>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 text-center flex flex-col justify-center">
-          <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Weekly</p>
-          <p id="dashRankWeekly" class="text-xl font-black text-gray-800">#--</p>
-          <p id="dashScoreWeekly" class="text-[10px] font-medium text-gray-400 mb-2">-- pts</p>
-          <div class="bg-gray-50 border border-gray-100 rounded-lg py-1 mt-auto">
-            <p class="text-[7px] font-bold uppercase text-gray-400 mb-0.5">Resets In</p>
-            <p id="timerWeeklyReset" class="text-[9px] font-mono font-bold tracking-wider text-gray-500">--d --:--:--</p>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 text-center flex flex-col justify-center">
-          <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Overall</p>
-          <p id="dashRankOverall" class="text-xl font-black text-gray-800">#--</p>
-          <p id="dashScoreOverall" class="text-[10px] font-medium text-gray-400 mb-2">-- pts</p>
-          <div class="bg-gray-50 border border-gray-100 rounded-lg py-1 mt-auto">
-            <p class="text-[7px] font-bold uppercase text-gray-400 mb-0.5">Lifetime</p>
-            <p class="text-[9px] font-mono font-bold tracking-wider text-gray-500">Never Resets</p>
-          </div>
-        </div>
+      <div class="flex justify-between items-center mb-4 mt-2 shrink-0">
+        <h3 id="analysisTestName" class="text-lg font-bold text-gray-800">Test Analysis</h3>
+        <button onclick="document.getElementById('testAnalysisModal').classList.add('hidden')" class="text-gray-400 hover:text-red-500 text-2xl transition"><i class="fa-solid fa-xmark"></i></button>
       </div>
-
-      <div class="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100">
-        <div class="flex bg-gray-100 rounded-full p-1 mb-6">
-          <button id="tab-daily" onclick="switchTab('daily')" class="flex-1 py-2 text-xs font-bold rounded-full bg-white text-indigo-600 shadow-sm transition-all">Daily</button>
-          <button id="tab-weekly" onclick="switchTab('weekly')" class="flex-1 py-2 text-xs font-bold rounded-full text-gray-500 hover:text-gray-800 transition-all">Weekly</button>
-          <button id="tab-allTime" onclick="switchTab('allTime')" class="flex-1 py-2 text-xs font-bold rounded-full text-gray-500 hover:text-gray-800 transition-all">Overall</button>
-        </div>
-
-        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 px-2"><i class="fa-solid fa-crown text-yellow-500 mr-1"></i> Top 3 Performers</h3>
-        <div class="min-h-[150px]">
-          <div id="lb-daily" class="space-y-3"><p class="text-center text-gray-400 py-6 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading...</p></div>
-          <div id="lb-weekly" class="space-y-3 hidden"></div>
-          <div id="lb-allTime" class="space-y-3 hidden"></div>
-        </div>
+      
+      <!-- Loader State -->
+      <div id="analysisLoader" class="text-center py-6 text-gray-400 shrink-0">
+        <i class="fa-solid fa-spinner fa-spin text-3xl mb-2 text-indigo-500"></i>
+        <p class="text-xs font-medium">Analyzing performance...</p>
       </div>
-
-      <!-- Feedback Button -->
-      <button onclick="openFeedback()" class="w-full bg-transparent text-gray-400 font-bold py-3 mt-2 rounded-xl hover:text-indigo-600 hover:bg-white transition active:scale-95 flex items-center justify-center gap-2 text-sm border border-transparent hover:border-gray-100">
-        <i class="fa-solid fa-comment-dots"></i> Give us feedback
-      </button>
-    </div>
-
-    <!-- Fixed Start Challenge Button (only on home screen) -->
-    <div id="startChallengeContainer" class="fixed bottom-0 left-0 right-0 z-50 p-4 bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent">
-      <div class="w-full max-w-md mx-auto">
-        <button onclick="startChallenge()" class="w-full bg-gray-900 text-white font-black py-4 rounded-2xl shadow-lg transition active:scale-95 btn-glow flex items-center justify-center gap-2 text-lg">
-          <i class="fa-solid fa-play"></i> START CHALLENGE
-        </button>
-      </div>
-    </div>
-
-    <!-- 2. ACTIVE QUIZ SCREEN -->
-    <div id="screen-quiz" class="screen bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100">
-      <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-100">
-        <span id="questionCount" class="text-xs font-black text-gray-400 bg-gray-100 px-3 py-1.5 rounded-lg tracking-wider">Q 1/5</span>
-        <span id="timerDisplay" class="text-2xl font-black text-indigo-600 flex items-center gap-2 font-mono"><i class="fa-regular fa-clock text-lg text-indigo-400"></i> 05:00</span>
-      </div>
-      <h3 id="questionText" class="text-lg font-bold text-gray-800 mb-6 leading-snug">Loading question...</h3>
-      <div id="optionsContainer" class="space-y-3 mb-8"></div>
-      <div class="flex gap-3">
-        <button id="prevBtn" onclick="prevQuestion()" class="w-1/3 bg-gray-100 text-gray-700 font-bold py-3.5 rounded-xl shadow-sm hover:bg-gray-200 transition active:scale-95 hidden">
-          <i class="fa-solid fa-arrow-left mr-1"></i> Previous
-        </button>
-        <button id="nextBtn" onclick="nextQuestion()" class="flex-1 bg-gray-900 text-white font-bold py-3.5 rounded-xl shadow-sm hover:bg-black transition active:scale-95 hidden">Next Question</button>
-      </div>
-    </div>
-
-    <!-- 3. RESULT SCREEN -->
-    <div id="screen-result" class="screen bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100 text-center relative overflow-hidden">
-      <div class="absolute -top-10 -right-10 text-9xl text-indigo-50 opacity-50 z-0"><i class="fa-solid fa-trophy"></i></div>
-      <div class="relative z-10">
-        <i class="fa-solid fa-circle-check text-5xl text-green-500 mb-4"></i>
-        <h2 class="text-2xl font-black text-gray-800 mb-1">Challenge Completed!</h2>
-        <p id="resultSubtext" class="text-sm text-gray-500 mb-6">Verifying your answers...</p>
+      
+      <!-- Content State -->
+      <div id="analysisContent" class="hidden flex-col flex-1 overflow-hidden mt-2">
         
-        <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-6 mb-4">
-          <p class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-1">Total Score</p>
-          <h1 id="finalScore" class="text-6xl font-black text-indigo-600"><i class="fa-solid fa-spinner fa-spin text-4xl"></i></h1>
+        <!-- Score Highlights -->
+        <div class="flex gap-3 mb-5 shrink-0">
+          <div class="flex-1 bg-indigo-50 border border-indigo-100 p-3 rounded-xl text-center shadow-sm">
+            <p class="text-[10px] text-indigo-500 font-bold uppercase tracking-wider mb-1">Your Rank</p>
+            <p id="analysisRank" class="text-3xl font-black text-indigo-700">#--</p>
+          </div>
+          <div class="flex-1 bg-purple-50 border border-purple-100 p-3 rounded-xl text-center shadow-sm">
+            <p class="text-[10px] text-purple-500 font-bold uppercase tracking-wider mb-1">Class Avg</p>
+            <p id="analysisAvg" class="text-3xl font-black text-purple-700">--</p>
+          </div>
         </div>
-
-        <button id="viewAnalysisBtn" onclick="openAnalysis()" class="w-full bg-indigo-100 text-indigo-700 font-bold py-3 rounded-xl mb-4 hover:bg-indigo-200 transition active:scale-95 border border-indigo-200 hidden"><i class="fa-solid fa-chart-simple mr-2"></i> View Analysis</button>
         
-        <button onclick="returnHome()" class="w-full bg-gray-900 text-white font-bold py-3.5 rounded-xl hover:bg-black transition active:scale-95">Return to Dashboard</button>
+        <!-- Top Performers Section with Custom Smooth Scrollbar -->
+        <div class="flex flex-col flex-1 overflow-hidden min-h-0">
+          <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-1 shrink-0">
+            <i class="fa-solid fa-crown text-yellow-500"></i> Top Performers
+          </h4>
+          <div id="analysisTop3" class="space-y-2 overflow-y-auto pr-2 pb-2 smooth-scroll overscroll-contain flex-1">
+            <!-- Dynamic List populates here -->
+          </div>
+        </div>
+        
       </div>
-    </div>
-    
-  </div>
-
-  <!-- ANALYSIS MODAL POPUP -->
-  <div id="analysisModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex justify-center items-center z-[100] p-4 transition-opacity">
-    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col max-h-[85vh]">
-      <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 to-purple-600 z-10"></div>
-      <div class="flex justify-between items-center p-6 border-b border-gray-100 shrink-0">
-        <h3 class="text-xl font-black text-gray-800"><i class="fa-solid fa-magnifying-glass-chart text-indigo-500 mr-2"></i>Session Analysis</h3>
-        <button onclick="closeAnalysis()" class="text-gray-400 hover:text-red-500 w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div id="analysisContent" class="p-6 pr-2 modal-scroll-area flex-1 space-y-4"></div>
     </div>
   </div>
 
-  <!-- FEEDBACK MODAL POPUP (Powered by FormSubmit.co) -->
-  <div id="feedbackModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex justify-center items-center z-[110] p-4 transition-opacity">
-    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
-      <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-indigo-600 z-10"></div>
-      <div class="flex justify-between items-center p-6 border-b border-gray-100 shrink-0">
-        <h3 class="text-xl font-black text-gray-800"><i class="fa-solid fa-paper-plane text-indigo-500 mr-2"></i>Feedback</h3>
-        <button onclick="closeFeedback()" class="text-gray-400 hover:text-red-500 w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+  <!-- 🎧 HELP / ENQUIRY MODAL -->
+  <div id="helpModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-[70] p-4 transition-opacity">
+    <div class="bg-white p-6 rounded-2xl w-full max-w-sm shadow-2xl relative overflow-hidden flex flex-col">
+      <!-- Decorative Header Bar -->
+      <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 to-cyan-500"></div>
+      
+      <div class="flex justify-between items-center mb-4 mt-2">
+        <h3 class="text-lg font-bold text-gray-800"><i class="fa-solid fa-headset text-blue-500 mr-2"></i>Help & Support</h3>
+        <button onclick="closeHelpModal()" class="text-gray-400 hover:text-red-500 text-2xl transition"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="p-6 space-y-4">
-        <p class="text-sm text-gray-500 mb-2 font-medium">Have suggestions or found a bug? Let us know!</p>
-        
+      
+      <form id="helpForm" onsubmit="submitHelpForm(event)" class="space-y-4 mt-2">
         <div>
-          <label class="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Name</label>
-          <input type="text" id="fbName" placeholder="Your Name" class="w-full p-3.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:outline-none bg-gray-50 font-medium text-gray-700 transition">
+          <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Student Name</label>
+          <input type="text" id="helpName" name="name" readonly class="w-full bg-gray-100 border border-gray-200 text-gray-700 text-sm rounded-xl px-4 py-2.5 focus:outline-none font-medium">
         </div>
         <div>
-          <label class="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Email ID</label>
-          <input type="email" id="fbEmail" placeholder="your.email@example.com" class="w-full p-3.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:outline-none bg-gray-50 font-medium text-gray-700 transition">
+          <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Email ID</label>
+          <input type="email" id="helpEmail" name="email" required placeholder="your@email.com" class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
         </div>
         <div>
-          <label class="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 block">Message</label>
-          <textarea id="fbText" placeholder="Your feedback..." rows="3" class="w-full p-3.5 rounded-xl border border-gray-200 focus:border-indigo-500 focus:outline-none bg-gray-50 font-medium text-gray-700 resize-none transition"></textarea>
+          <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Your Enquiry</label>
+          <textarea id="helpMessage" name="message" required rows="3" placeholder="How can we help you?" class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none"></textarea>
         </div>
-        
-        <button onclick="submitFeedbackForm()" id="fbSubmitBtn" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-xl shadow-md hover:bg-indigo-700 transition active:scale-95 flex justify-center items-center gap-2 mt-2">
-          Submit Feedback
+        <button type="submit" id="helpSubmitBtn" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition active:scale-95 flex justify-center items-center gap-2 shadow-md">
+          <span>Send Message</span>
+          <i class="fa-solid fa-paper-plane"></i>
         </button>
-      </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="fixed bottom-0 w-full bg-white flex justify-between items-end px-2 pb-safe shadow-[0_-10px_20px_-5px_rgba(0,0,0,0.05)] rounded-t-2xl border-t border-gray-100 z-40">
+    <div class="flex w-2/5 justify-evenly pb-2 pt-3">
+      <button onclick="nav('fees')" class="nav-btn flex flex-col items-center text-gray-400 hover:text-blue-500 transition" data-target="fees"><i class="fa-solid fa-wallet text-xl mb-1"></i><span class="text-[10px] font-bold tracking-wide">FEES</span></button>
+      <button onclick="nav('marks')" class="nav-btn flex flex-col items-center text-gray-400 hover:text-blue-500 transition" data-target="marks"><i class="fa-solid fa-award text-xl mb-1"></i><span class="text-[10px] font-bold tracking-wide">ACADEMICS</span></button>
+    </div>
+    <div class="w-1/5 flex justify-center pb-2">
+      <button onclick="nav('home')" class="nav-btn nav-center-btn bg-blue-600 text-white w-14 h-14 rounded-full flex flex-col items-center justify-center transition active:scale-95" data-target="home"><i class="fa-solid fa-house text-xl"></i></button>
+    </div>
+    <div class="flex w-2/5 justify-evenly pb-2 pt-3">
+      <button onclick="window.open('https://hstakeiteasy.github.io/quiz', '_blank')" class="flex flex-col items-center text-gray-400 hover:text-blue-500 transition"><i class="fa-solid fa-brain text-xl mb-1"></i><span class="text-[10px] font-bold tracking-wide">QUIZ</span></button>
+      <!-- REPLACED NOTICE BUTTON WITH HELP BUTTON -->
+      <button onclick="openHelpModal()" class="flex flex-col items-center text-gray-400 hover:text-blue-500 transition"><i class="fa-solid fa-headset text-xl mb-1"></i><span class="text-[10px] font-bold tracking-wide">HELP</span></button>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyVJ-gPQWSqjcEwISrKO1OuXU3fCuGs2PHpbDHfAqYoT2x3BEAc8MdGnysSgypHG0E/exec";
+    // --- REPLACE THIS URL WITH YOUR DEPLOYMENT URL ---
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby7Q4nKX35FU54JgLEyj7HSCRktuHOWX6MCNcHpTcNKLJs_TIfCCEDAvcteRM0sXcWBkw/exec";
     
-    function returnToPortal() { window.close(); window.location.href = "student.html"; }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
     const token = localStorage.getItem('token') || sessionStorage.getItem('token');
     const studentId = localStorage.getItem('studentId') || sessionStorage.getItem('studentId');
-    const studentName = localStorage.getItem('studentName') || sessionStorage.getItem('studentName');
 
-    if (!token || !studentId || !studentName) {
-      document.body.innerHTML = `
-        <div class="flex flex-col items-center justify-center min-h-screen text-center px-6">
-          <div class="bg-red-50 text-red-500 w-20 h-20 rounded-full flex items-center justify-center text-4xl mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div>
-          <h2 class="text-2xl font-black text-gray-800 mb-2">Profile Incomplete</h2>
-          <p class="text-gray-500 mb-8 font-medium">Please reopen your app or logout and then login.</p>
-          <button onclick="returnToPortal()" class="bg-gray-900 text-white px-8 py-3.5 rounded-xl font-bold shadow-md hover:bg-black transition active:scale-95 flex items-center gap-2">
-            <i class="fa-solid fa-arrow-left"></i> Back to Portal
-          </button>
-        </div>`;
-      throw new Error("Unauthorized access or missing credentials.");
-    }
+    if(!token || (localStorage.getItem('role') && localStorage.getItem('role') !== 'student')) { window.location.href = 'login.html'; }
+    function logout() { localStorage.clear(); sessionStorage.clear(); window.location.href = 'login.html'; }
+    function toggleStudentMenu() { document.getElementById('studentMenuDropdown').classList.toggle('hidden'); }
     
-    document.getElementById('displayStudentName').innerText = studentName;
+    document.addEventListener('click', function(event) {
+      const menu = document.getElementById('studentMenuDropdown');
+      const button = event.target.closest('button[onclick="toggleStudentMenu()"]');
+      if (!button && !menu.classList.contains('hidden')) { menu.classList.add('hidden'); }
+    });
 
-    function updateResetTimers() {
-      const now = new Date();
-      const dailyTarget = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-      const dailyDiff = dailyTarget - now;
-      document.getElementById('timerDailyReset').innerText = 
-        `${String(Math.floor((dailyDiff / (1000 * 60 * 60)) % 24)).padStart(2, '0')}:${String(Math.floor((dailyDiff / 1000 / 60) % 60)).padStart(2, '0')}:${String(Math.floor((dailyDiff / 1000) % 60)).padStart(2, '0')}`;
-        
-      const daysToSunday = (7 - now.getDay()) % 7; 
-      const weeklyTarget = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToSunday, 23, 59, 59);
-      const weeklyDiff = weeklyTarget - now;
-      document.getElementById('timerWeeklyReset').innerText = 
-        `${Math.floor(weeklyDiff / (1000 * 60 * 60 * 24))}d ${String(Math.floor((weeklyDiff / (1000 * 60 * 60)) % 24)).padStart(2, '0')}:${String(Math.floor((weeklyDiff / 1000 / 60) % 60)).padStart(2, '0')}:${String(Math.floor((weeklyDiff / 1000) % 60)).padStart(2, '0')}`;
-    }
-    setInterval(updateResetTimers, 1000); updateResetTimers();
+    const hour = new Date().getHours();
+    let greetingTxt = "Good Morning,";
+    if (hour >= 12 && hour < 16) greetingTxt = "Good Afternoon,";
+    else if (hour >= 16 && hour < 20) greetingTxt = "Good Evening,";
+    else if (hour >= 20) greetingTxt = "Good Night,";
+    document.getElementById('greeting').innerText = greetingTxt;
 
-    let quizData = [], correctAnswers = [], currentSessionId = null;
-    let currentIndex = 0, userAnswers = [], timerInterval, timeLeft = 300;
-    let isSubmitting = false;
+    const quotes = ["Education is the most powerful weapon which you can use to change the world.", "The future belongs to those who believe in the beauty of their dreams.", "Success is not final, failure is not fatal: it is the courage to continue that counts.", "The only way to do great work is to love what you do.", "Believe you can and you're halfway there."];
+    document.getElementById('dailyQuote').innerText = `"${quotes[Math.floor(Math.random() * quotes.length)]}"`;
 
-    loadLeaderboard();
-
-    async function fetchAPI(action, params = {}) {
-      try {
-        let url = `${API_URL}?action=${encodeURIComponent(action)}&studentId=${encodeURIComponent(studentId)}&token=${encodeURIComponent(token)}&_t=${Date.now()}`;
-        Object.keys(params).forEach(k => url += `&${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`);
-        const res = await fetch(url);
-        return await res.json();
-      } catch (err) { return { ok: false, error: "Network error." }; }
-    }
-
-    function switchTab(tab) {
-      ['daily', 'weekly', 'allTime'].forEach(t => {
-        document.getElementById(`lb-${t}`).classList.add('hidden');
-        document.getElementById(`tab-${t}`).className = 'flex-1 py-2 text-xs font-bold rounded-full text-gray-500 hover:text-gray-800 transition-all bg-transparent shadow-none';
-      });
-      document.getElementById(`lb-${tab}`).classList.remove('hidden');
-      document.getElementById(`tab-${tab}`).className = 'flex-1 py-2 text-xs font-bold rounded-full bg-white text-indigo-600 shadow-sm transition-all';
-    }
-
-    function buildMotivationalQuote(myRank, leaderboardArr, scopeLabel) {
-      if (!leaderboardArr || leaderboardArr.length === 0) return null;
-      if (myRank <= 1) return "You're at the top! Keep defending your crown 👑";
-      const above = leaderboardArr.find(r => Number(r.rank) === Number(myRank) - 1);
-      if (!above) return null;
-      const me = leaderboardArr.find(r => Number(r.rank) === Number(myRank));
-      if (!me) return null;
-      const diff = Number(above.score) - Number(me.score);
-      if (diff <= 0) return null;
-      return `You're just ${diff} pts away from ${above.name} in ${scopeLabel}! 🔥`;
-    }
-
-    async function loadLeaderboard() {
-      const res = await fetchAPI('getLeaderboard');
+    function nav(pageId) {
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('page-' + pageId).classList.add('active');
       
-      const buildHtml = (arr) => arr.map(r => {
-        const isMe = String(r.id) === String(studentId);
-        const medal = r.rank === 1 ? '🥇' : (r.rank === 2 ? '🥈' : (r.rank === 3 ? '🥉' : ''));
-        return `<div class="flex justify-between items-center p-3.5 ${isMe ? 'bg-indigo-50 border-indigo-200 shadow-md' : 'bg-white border-gray-100'} border rounded-xl shadow-sm transition"><div class="flex items-center gap-3"><span class="w-9 text-center font-black text-lg flex items-center justify-center gap-1"><span>${escapeHtml(r.rank)}</span>${medal ? `<span class="text-xl">${medal}</span>` : ''}</span><div class="flex flex-col"><span class="font-bold text-gray-800 text-sm">${escapeHtml(r.name)} ${isMe ? '<span class="text-[9px] bg-indigo-600 text-white px-1.5 py-0.5 rounded-full ml-1 font-bold">YOU</span>' : ''}</span></div></div><span class="text-sm font-black text-indigo-600 bg-white border border-indigo-100 px-2.5 py-1 rounded-lg">${escapeHtml(r.score)} pts</span></div>`;
-      }).join('') || "<p class='text-center text-sm text-gray-400 py-6'>No scores yet. Be the first!</p>";
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if(!btn.classList.contains('nav-center-btn')) { btn.classList.remove('text-blue-600'); btn.classList.add('text-gray-400'); } 
+        else { btn.classList.remove('bg-blue-600', 'text-white'); btn.classList.add('bg-gray-200', 'text-gray-500'); }
+      });
+      
+      const activeBtn = document.querySelector(`.nav-btn[data-target="${pageId}"]`);
+      if(activeBtn) {
+        if(!activeBtn.classList.contains('nav-center-btn')) { activeBtn.classList.remove('text-gray-400'); activeBtn.classList.add('text-blue-600'); } 
+        else { activeBtn.classList.remove('bg-gray-200', 'text-gray-500'); activeBtn.classList.add('bg-blue-600', 'text-white'); }
+      }
+    }
 
-      if (res.ok) {
-        document.getElementById('lb-daily').innerHTML = buildHtml(res.leaderboard.daily);
-        document.getElementById('lb-weekly').innerHTML = buildHtml(res.leaderboard.weekly);
-        document.getElementById('lb-allTime').innerHTML = buildHtml(res.leaderboard.overall);
-        
-        document.getElementById('dashRankDaily').innerText = `#${res.myStats.daily.rank}`; document.getElementById('dashScoreDaily').innerText = `${res.myStats.daily.score} pts`;
-        document.getElementById('dashRankWeekly').innerText = `#${res.myStats.weekly.rank}`; document.getElementById('dashScoreWeekly').innerText = `${res.myStats.weekly.score} pts`;
-        document.getElementById('dashRankOverall').innerText = `#${res.myStats.overall.rank}`; document.getElementById('dashScoreOverall').innerText = `${res.myStats.overall.score} pts`;
+    function toggleAcademicView(view) {
+      if(view === 'marks') {
+        document.getElementById('view-marks').classList.remove('hidden');
+        document.getElementById('view-attendance').classList.add('hidden');
+        document.getElementById('btnMarksView').className = 'flex-1 py-2 text-sm font-bold rounded-full bg-blue-600 text-white shadow transition-all';
+        document.getElementById('btnAttView').className = 'flex-1 py-2 text-sm font-bold rounded-full text-gray-500 hover:text-gray-800 transition-all';
+      } else {
+        document.getElementById('view-marks').classList.add('hidden');
+        document.getElementById('view-attendance').classList.remove('hidden');
+        document.getElementById('btnAttView').className = 'flex-1 py-2 text-sm font-bold rounded-full bg-blue-600 text-white shadow transition-all';
+        document.getElementById('btnMarksView').className = 'flex-1 py-2 text-sm font-bold rounded-full text-gray-500 hover:text-gray-800 transition-all';
+      }
+    }
 
-        const quoteEl = document.getElementById('motivationalQuote');
-        const quote = buildMotivationalQuote(res.myStats.daily.rank, res.leaderboard.daily, 'today');
-        if (quote) {
-          quoteEl.innerText = quote;
-          quoteEl.classList.remove('hidden');
-          quoteEl.dataset.scope = 'daily';
+    function cleanDate(isoString) {
+      if(!isoString) return '';
+      const d = new Date(isoString);
+      return d.toLocaleDateString('en-IN', {day:'2-digit', month:'2-digit', year:'numeric'});
+    }
+
+    // --- UPDATED CAROUSEL LOGIC FOR 3 IMAGES ---
+    let currentSlide = 0;
+    function goToSlide(index) {
+      currentSlide = index;
+      const inner = document.getElementById('carouselInner');
+      if(inner) inner.style.transform = `translateX(-${index * 100}%)`;
+      
+      document.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+        if(i === index) {
+          dot.classList.remove('bg-blue-600/40');
+          dot.classList.add('bg-blue-600', 'scale-110');
         } else {
-          quoteEl.classList.add('hidden');
+          dot.classList.remove('bg-blue-600', 'scale-110');
+          dot.classList.add('bg-blue-600/40');
         }
-      } else {
-        document.getElementById('lb-daily').innerHTML = `<p class="text-red-500 text-center py-6 text-sm">${escapeHtml(res.error || "Failed to load leaderboard.")}</p>`;
-      }
-    }
-
-    function showScreen(screenId) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.getElementById(`screen-${screenId}`).classList.add('active');
-      const startCtn = document.getElementById('startChallengeContainer');
-      if (startCtn) {
-        if (screenId === 'home') startCtn.classList.remove('hidden');
-        else startCtn.classList.add('hidden');
-      }
-    }
-
-    async function startChallenge() {
-      showScreen('quiz');
-      document.getElementById('questionText').innerText = "Fetching your questions...";
-      document.getElementById('optionsContainer').innerHTML = '';
-      document.getElementById('nextBtn').classList.add('hidden');
-      document.getElementById('prevBtn').classList.add('hidden');
-      isSubmitting = false;
-      
-      const res = await fetchAPI('getQuiz');
-      
-      if (res.ok && res.questions && res.questions.length > 0 && res.sessionId) {
-        quizData = res.questions;
-        currentSessionId = res.sessionId;
-        correctAnswers = [];
-        userAnswers = new Array(quizData.length).fill(null);
-        currentIndex = 0;
-        timeLeft = 300;
-        renderQuestion();
-        startTimer();
-      } else {
-        alert(res.error || "Failed to load questions. Check your database.");
-        returnHome();
-      }
-    }
-
-    function renderQuestion() {
-      const q = quizData[currentIndex];
-      document.getElementById('questionCount').innerText = `Q ${currentIndex + 1}/${quizData.length}`;
-      document.getElementById('questionText').innerText = q.question;
-      
-      const container = document.getElementById('optionsContainer'); container.innerHTML = '';
-      
-      q.options.forEach((opt, index) => {
-        const optNum = index + 1; const isSelected = userAnswers[currentIndex] === optNum;
-        const btn = document.createElement('button');
-        btn.className = `w-full text-left p-4 rounded-xl border-2 transition-all quiz-option flex items-center gap-3 ${isSelected ? 'selected' : 'border-gray-100 bg-gray-50 hover:bg-gray-100 hover:border-gray-200 text-gray-600 font-medium'}`;
-        btn.innerHTML = `<span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${isSelected ? 'bg-indigo-600 text-white' : 'bg-white text-gray-400 border border-gray-200'} shrink-0">${String.fromCharCode(65 + index)}</span> <span>${escapeHtml(opt)}</span>`;
-        btn.onclick = () => { userAnswers[currentIndex] = optNum; renderQuestion(); };
-        container.appendChild(btn);
       });
+    }
 
-      const nextBtn = document.getElementById('nextBtn'); nextBtn.classList.remove('hidden');
-      const prevBtn = document.getElementById('prevBtn');
-
-      if (currentIndex > 0) {
-        prevBtn.classList.remove('hidden');
-        prevBtn.classList.add('block');
-      } else {
-        prevBtn.classList.add('hidden');
-        prevBtn.classList.remove('block');
+    setInterval(() => {
+      const inner = document.getElementById('carouselInner');
+      if(inner && document.getElementById('page-home').classList.contains('active')) {
+        currentSlide = (currentSlide + 1) % 3; // Looops exactly over 3 items
+        goToSlide(currentSlide);
       }
+    }, 4000); 
 
-      if (currentIndex === quizData.length - 1) {
-        nextBtn.innerText = "Submit Challenge";
-        nextBtn.className = "flex-1 bg-indigo-600 text-white font-black py-3.5 rounded-xl shadow-md hover:bg-indigo-700 transition active:scale-95";
-      } else {
-        nextBtn.innerText = "Next Question";
-        nextBtn.className = "flex-1 bg-gray-900 text-white font-bold py-3.5 rounded-xl shadow-sm hover:bg-black transition active:scale-95";
-      }
-    }
+    let loaderInterval;
+    let secondsLeft = 30;
 
-    function nextQuestion() { if (currentIndex < quizData.length - 1) { currentIndex++; renderQuestion(); } else { finishChallenge(); } }
-
-    function prevQuestion() {
-      if (currentIndex > 0) {
-        currentIndex--;
-        renderQuestion();
-      }
-    }
-
-    function startTimer() {
-      const display = document.getElementById('timerDisplay'); display.classList.remove('text-red-500', 'animate-pulse'); display.classList.add('text-indigo-600');
-      timerInterval = setInterval(() => {
-        timeLeft--;
-        display.innerHTML = `<i class="fa-regular fa-clock text-lg"></i> ${String(Math.floor(timeLeft / 60)).padStart(2, '0')}:${String(timeLeft % 60).padStart(2, '0')}`;
-        if (timeLeft <= 60) { display.classList.remove('text-indigo-600'); display.classList.add('text-red-500', 'animate-pulse'); }
-        if (timeLeft <= 0) finishChallenge();
-      }, 1000);
-    }
-
-    async function finishChallenge() {
-      if (isSubmitting) return;
-      isSubmitting = true;
-      clearInterval(timerInterval);
-      showScreen('result');
-
-      document.getElementById('finalScore').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-4xl"></i>';
-      document.getElementById('resultSubtext').innerText = "Verifying your answers...";
-      document.getElementById('viewAnalysisBtn').classList.add('hidden');
-
-      const res = await fetchAPI('submitQuiz', {
-        sessionId: currentSessionId,
-        answers: JSON.stringify(userAnswers)
-      });
-
-      if (res.ok) {
-        document.getElementById('finalScore').innerText = res.score;
-        document.getElementById('resultSubtext').innerText = "Scores verified and submitted successfully.";
-        correctAnswers = res.correctAnswers || [];
-        document.getElementById('viewAnalysisBtn').classList.remove('hidden');
-      } else {
-        document.getElementById('finalScore').innerText = "!";
-        document.getElementById('resultSubtext').innerText = res.error || "Failed to verify submission.";
-      }
-    }
-
-    function openAnalysis() {
-      document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden';
-      document.getElementById('analysisModal').classList.remove('hidden'); document.getElementById('analysisModal').classList.add('flex');
-      let html = '';
-      quizData.forEach((q, i) => {
-        const userAns = userAnswers[i];
-        const correctAns = parseInt(correctAnswers[i], 10);
-        const isCorrect = userAns === correctAns;
-        html += `<div class="p-4 rounded-xl border mr-2 ${isCorrect ? 'bg-green-50 border-green-200' : (userAns === null ? 'bg-orange-50 border-orange-200' : 'bg-red-50 border-red-200')}"><p class="font-bold text-gray-800 text-sm mb-3">Q${i+1}: ${escapeHtml(q.question)}</p><div class="space-y-1.5">`;
-        q.options.forEach((opt, idx) => {
-          const optNum = idx + 1; let style = "text-gray-500 text-xs px-2 py-1"; let icon = "";
-          if (optNum === correctAns) { style = "text-green-700 font-bold bg-green-100/50 px-2 py-1.5 rounded-lg border border-green-200"; icon = '<i class="fa-solid fa-circle-check text-green-500"></i>'; } 
-          else if (optNum === userAns) { style = "text-red-600 font-bold bg-red-100/50 px-2 py-1.5 rounded-lg border border-red-200 line-through opacity-80"; icon = '<i class="fa-solid fa-circle-xmark text-red-500"></i>'; }
-          html += `<div class="${style} flex justify-between items-center">${escapeHtml(opt)} ${icon}</div>`;
-        });
-        html += `</div></div>`;
-      });
-      document.getElementById('analysisContent').innerHTML = html;
-    }
-
-    function closeAnalysis() { 
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-      document.getElementById('analysisModal').classList.add('hidden');
-      document.getElementById('analysisModal').classList.remove('flex');
-    }
-    
-    function returnHome() {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-      document.getElementById('analysisModal').classList.add('hidden');
-      document.getElementById('analysisModal').classList.remove('flex');
-      document.getElementById('feedbackModal').classList.add('hidden');
-      document.getElementById('feedbackModal').classList.remove('flex');
-
-      showScreen('home');
-      window.scrollTo(0, 0);
-      document.getElementById('dashRankDaily').innerHTML = '<i class="fa-solid fa-spinner fa-spin text-white"></i>';
-      loadLeaderboard();
-    }
-
-    // FEEDBACK FORM LOGIC WITH FORMSUBMIT.CO
-    function openFeedback() {
-      document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden';
-      document.getElementById('fbName').value = studentName;
-      document.getElementById('feedbackModal').classList.remove('hidden');
-      document.getElementById('feedbackModal').classList.add('flex');
-    }
-
-    function closeFeedback() {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-      document.getElementById('feedbackModal').classList.add('hidden');
-      document.getElementById('feedbackModal').classList.remove('flex');
-    }
-
-    async function submitFeedbackForm() {
-      const name = document.getElementById('fbName').value.trim();
-      const email = document.getElementById('fbEmail').value.trim();
-      const text = document.getElementById('fbText').value.trim();
+    function startLoader() {
+      const fill = document.getElementById('loaderProgressFill');
+      const bar = document.getElementById('loaderProgressBar');
+      const msg = document.getElementById('loaderMessage');
+      const timerElem = document.getElementById('countdownTimer');
       
-      if (!name || !email || !text) {
-        alert("Please fill in all fields.");
-        return;
-      }
-      
-      const btn = document.getElementById('fbSubmitBtn');
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
-      btn.disabled = true;
-
-      try {
-        const response = await fetch("https://formsubmit.co/ajax/hello@sumitaidev.com", {
-          method: "POST",
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            StudentID: studentId,
-            Name: name,
-            Email: email,
-            Message: text,
-            _subject: "New Quiz Portal Feedback!"
-          })
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-          btn.innerHTML = '<i class="fa-solid fa-check"></i> Submitted!';
-          btn.classList.replace('bg-indigo-600', 'bg-green-500');
+      if(fill && bar && msg) {
+        fill.style.transition = 'width 1s linear';
+        bar.style.transition = 'width 1s linear';
+        fill.style.width = '0%';
+        bar.style.width = '0%';
+        
+        loaderInterval = setInterval(() => {
+          secondsLeft--;
+          if (secondsLeft <= 0) { secondsLeft = 0; }
+          if (timerElem) timerElem.innerText = secondsLeft;
           
-          setTimeout(() => {
-            closeFeedback();
-            document.getElementById('fbText').value = '';
-            btn.innerHTML = 'Submit Feedback';
-            btn.classList.replace('bg-green-500', 'bg-indigo-600');
-            btn.disabled = false;
-          }, 1500);
-        } else {
-          throw new Error("FormSubmit failed");
-        }
-      } catch (err) {
-        alert("Failed to send feedback. Please try again.");
-        btn.innerHTML = 'Submit Feedback';
-        btn.disabled = false;
+          const percent = ((30 - secondsLeft) / 30) * 100;
+          fill.style.width = percent + '%';
+          bar.style.width = percent + '%';
+        }, 1000);
       }
     }
 
-    // JS TOUCH LOCK: Actively prevent browser pull-to-refresh inside modals
-    const scrollBox = document.getElementById('analysisContent');
-    scrollBox.addEventListener('touchstart', function(e) {
-      this.allowUp = (this.scrollTop > 0);
-      this.allowDown = (this.scrollTop < this.scrollHeight - this.clientHeight);
-      this.slideBeginY = e.changedTouches[0].pageY;
-    }, { passive: false });
-    scrollBox.addEventListener('touchmove', function(e) {
-      let slideStartY = e.changedTouches[0].pageY;
-      let up = (slideStartY > this.slideBeginY);
-      let down = (slideStartY < this.slideBeginY);
-      this.slideBeginY = slideStartY;
-      if ((up && !this.allowUp) || (down && !this.allowDown)) e.preventDefault();
-    }, { passive: false });
+    function stopLoader() {
+      clearInterval(loaderInterval);
+      const loader = document.getElementById('globalLoader');
+      if(loader) {
+        loader.style.opacity = '0';
+        setTimeout(() => {
+          loader.classList.add('hidden');
+          loader.classList.remove('flex');
+        }, 300);
+      }
+    }
+
+    startLoader(); 
+
+    async function fetchAPI(actionParam, paramsObj = {}) {
+      try {
+        let url = `${SCRIPT_URL}?action=${actionParam}&token=${token}&studentId=${studentId}&role=student&_t=${new Date().getTime()}`;
+        Object.keys(paramsObj).forEach(k => url += `&${k}=${encodeURIComponent(paramsObj[k])}`);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Network response not ok");
+        return await res.json();
+      } catch (err) {
+        console.error(`Failed to fetch ${actionParam}:`, err);
+        return { ok: false, error: err.message };
+      }
+    }
+
+    // --- HELP MODAL LOGIC ---
+    function openHelpModal() {
+      const studentName = localStorage.getItem('studentName') || 'Student';
+      document.getElementById('helpName').value = studentName;
+      document.getElementById('helpForm').reset();
+      document.getElementById('helpName').value = studentName; // retain name after reset
+      
+      const btn = document.getElementById('helpSubmitBtn');
+      btn.disabled = false;
+      btn.innerHTML = '<span>Send Message</span><i class="fa-solid fa-paper-plane"></i>';
+      btn.className = 'w-full bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition active:scale-95 flex justify-center items-center gap-2 shadow-md';
+      
+      document.getElementById('helpModal').classList.remove('hidden');
+    }
+
+    function closeHelpModal() {
+      document.getElementById('helpModal').classList.add('hidden');
+    }
+
+    async function submitHelpForm(event) {
+      event.preventDefault();
+      const btn = document.getElementById('helpSubmitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+
+      const name = document.getElementById('helpName').value;
+      const email = document.getElementById('helpEmail').value;
+      const message = document.getElementById('helpMessage').value;
+
+      try {
+        // USING FORMSUBMIT AJAX TO PREVENT PAGE RELOAD
+        const response = await fetch("https://formsubmit.co/ajax/hello@sumitaidev.com", {
+            method: "POST",
+            headers: { 
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                name: name,
+                email: email,
+                message: message,
+                _subject: `New Enquiry from ${name} (HsTakeItEasy Portal)`
+            })
+        });
+
+        if (response.ok) {
+            btn.innerHTML = '<span>Sent Successfully</span><i class="fa-solid fa-check"></i>';
+            btn.classList.replace('bg-blue-600', 'bg-green-500');
+            btn.classList.replace('hover:bg-blue-700', 'hover:bg-green-600');
+            
+            setTimeout(() => {
+                closeHelpModal();
+            }, 2000);
+        } else {
+            throw new Error("Failed");
+        }
+      } catch (error) {
+        btn.innerHTML = '<span>Error Sending</span><i class="fa-solid fa-triangle-exclamation"></i>';
+        btn.classList.replace('bg-blue-600', 'bg-red-500');
+        btn.classList.replace('hover:bg-blue-700', 'hover:bg-red-600');
+        
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<span>Send Message</span><i class="fa-solid fa-paper-plane"></i>';
+            btn.classList.replace('bg-red-500', 'bg-blue-600');
+            btn.classList.replace('hover:bg-red-600', 'hover:bg-blue-700');
+        }, 3000);
+      }
+    }
+
+    async function openTestAnalysis(testId, testName) {
+      if(!testId) return alert("Test ID missing");
+      document.getElementById('analysisTestName').innerText = testName;
+      document.getElementById('testAnalysisModal').classList.remove('hidden');
+      document.getElementById('analysisLoader').classList.remove('hidden');
+      document.getElementById('analysisContent').classList.add('hidden');
+      document.getElementById('analysisContent').classList.remove('flex');
+      
+      const res = await fetchAPI('getTestAnalysis', {testId: testId});
+      
+      if(res.ok) {
+        document.getElementById('analysisRank').innerText = `#${res.myRank}`;
+        document.getElementById('analysisAvg').innerText = res.average;
+        
+        let topHtml = '';
+        const medals = {
+          1: '<i class="fa-solid fa-medal text-yellow-400 text-2xl filter drop-shadow-sm"></i>', 
+          2: '<i class="fa-solid fa-medal text-gray-300 text-2xl filter drop-shadow-sm"></i>', 
+          3: '<i class="fa-solid fa-medal text-amber-700 text-2xl filter drop-shadow-sm"></i>'
+        };
+        
+        res.topPerformers.forEach(t => {
+          const medal = medals[t.rank] || `<span class="font-black text-gray-400">#${t.rank}</span>`;
+          const isMe = String(t.studentId).toUpperCase() === String(studentId).toUpperCase();
+          const bgClass = isMe ? 'bg-indigo-50 border-indigo-200 shadow-sm' : 'bg-white border-gray-100';
+          
+          topHtml += `
+            <div class="${bgClass} border p-3 rounded-xl flex justify-between items-center transition">
+              <div class="flex items-center gap-3">
+                <div class="w-8 text-center flex justify-center items-center">${medal}</div>
+                <div>
+                  <p class="text-sm font-bold text-gray-800">${t.name} ${isMe ? '<span class="text-[9px] bg-indigo-600 text-white px-1.5 py-0.5 rounded-full ml-1 font-bold shadow-sm">YOU</span>' : ''}</p>
+                </div>
+              </div>
+              <div class="text-right bg-gray-50 px-3 py-1 rounded-lg border border-gray-100 flex flex-col items-end justify-center min-w-[60px]">
+                <span class="font-black text-gray-700 text-lg leading-tight">${t.mark}</span>
+                <span class="text-[9px] text-gray-400 font-bold uppercase tracking-wider">Rank ${t.rank}</span>
+              </div>
+            </div>
+          `;
+        });
+        document.getElementById('analysisTop3').innerHTML = topHtml;
+        
+        document.getElementById('analysisLoader').classList.add('hidden');
+        document.getElementById('analysisContent').classList.remove('hidden');
+        document.getElementById('analysisContent').classList.add('flex');
+      } else {
+        document.getElementById('analysisLoader').innerHTML = '<p class="text-red-500 font-medium text-sm py-4">Failed to load analysis. Data not available.</p>';
+      }
+    }
+
+    async function loadDashboardData() {
+      try {
+        const [meData, acaData, feeData, histData, foldersReq] = await Promise.all([
+          fetchAPI('me'),
+          fetchAPI('studentAcademicStats'),
+          fetchAPI('studentFees'),
+          fetchAPI('studentHistory'),
+          fetchAPI('getStudentFolders')
+        ]);
+
+        if (meData.ok) {
+          document.getElementById('studentName').innerText = meData.name || 'Student';
+          document.getElementById('studentIdDisplay').innerText = `ID: ${meData.studentId || studentId}`;
+          // ADD THIS LINE SO THE QUIZ PORTAL AND HELP MODAL KNOW THE NAME
+          localStorage.setItem('studentName', meData.name || 'Student'); 
+        }
+
+        if (acaData.ok) {
+          document.getElementById('homeAttendance').innerText = `${acaData.attendance || '--'}%`;
+          if (acaData.lastTest) {
+            document.getElementById('homeLastExamMark').innerText = `${acaData.lastTest.mark}/${acaData.lastTest.max}`;
+            document.getElementById('homeLastExamName').innerText = acaData.lastTest.name || 'Recent Exam';
+          }
+        }
+
+        if (feeData.ok) {
+          document.getElementById('totalDueAmount').innerText = `₹${feeData.totalDue || 0}`;
+          let billsHtml = '';
+          if (!feeData.bills || feeData.bills.length === 0) {
+            billsHtml = '<p class="text-gray-500 text-sm text-center mt-4 bg-gray-100 p-3 rounded-lg">No bills found.</p>';
+          } else {
+            feeData.bills.sort((a, b) => new Date(b.dueDate) - new Date(a.dueDate)).forEach(b => {
+              const isPaid = b.status === 'PAID';
+              const statusColor = isPaid ? 'text-green-600 bg-green-100' : (b.status === 'PARTIAL' ? 'text-orange-600 bg-orange-100' : 'text-red-600 bg-red-100');
+              const remaining = (Number(b.amount) - Number(b.discount || 0) - Number(b.paid || 0));
+              const billIdDisplay = b.billId ? (b.billId.split('-')[1] || b.billId) : 'N/A';
+              
+              billsHtml += `<div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100"><div class="flex justify-between items-center mb-2"><span class="text-[10px] font-black tracking-wider uppercase px-2 py-1 rounded ${statusColor}">${b.status}</span><span class="text-xs text-gray-500 font-semibold">Due: ${cleanDate(b.dueDate)}</span></div><div class="flex justify-between items-end mt-3"><div><p class="text-xs font-mono text-gray-400">#${billIdDisplay}</p>${b.note ? `<p class="text-xs text-purple-500 font-semibold mt-1 bg-purple-50 px-2 py-1 rounded inline-block"><i class="fa-solid fa-tag"></i> ${b.note}</p>` : ''}</div><div class="text-right"><p class="text-xl font-black text-gray-800">₹${b.amount}</p>${!isPaid && remaining > 0 ? `<p class="text-xs text-red-500 font-bold mt-1">Left: ₹${remaining}</p>` : ''}</div></div></div>`;
+            });
+          }
+          document.getElementById('billsList').innerHTML = billsHtml;
+        } else {
+           document.getElementById('billsList').innerHTML = '<p class="text-red-500 text-sm text-center mt-4 bg-red-50 p-3 rounded-lg">Unable to load fee data.</p>';
+        }
+
+        if (histData.ok) {
+          let mHtml = '';
+          if (!histData.marks || histData.marks.length === 0) {
+            mHtml = '<p class="text-gray-500 text-sm text-center bg-gray-100 p-3 rounded-lg">No test records found.</p>';
+          } else {
+            histData.marks.forEach(m => {
+              mHtml += `
+              <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col transition hover:shadow-md">
+                <div class="flex justify-between items-center mb-4">
+                  <div>
+                    <p class="font-bold text-gray-800">${m.testName || 'Test'}</p>
+                    <p class="text-[10px] text-gray-400 font-medium tracking-wide mt-1">${cleanDate(m.date)}</p>
+                  </div>
+                  <div class="text-right bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-100">
+                    <span class="text-2xl font-black text-blue-600">${m.mark}</span>
+                    <span class="text-xs text-blue-400 font-bold">/ ${m.max}</span>
+                  </div>
+                </div>
+                <button onclick="openTestAnalysis('${m.testId}', '${m.testName}')" class="w-full py-2.5 bg-indigo-50 text-indigo-600 rounded-xl text-xs font-bold hover:bg-indigo-600 hover:text-white transition-all flex items-center justify-center gap-2 border border-indigo-100 active:scale-95">
+                  <i class="fa-solid fa-chart-simple"></i> View Analysis
+                </button>
+              </div>`;
+            });
+          }
+          document.getElementById('marksHistoryList').innerHTML = mHtml;
+
+          let aHtml = '';
+          if (!histData.attendance || histData.attendance.length === 0) {
+            aHtml = '<p class="text-gray-500 text-sm text-center bg-gray-100 p-3 rounded-lg">No attendance records found.</p>';
+          } else {
+            histData.attendance.forEach(a => {
+              const isPresent = a.status === 'PRESENT';
+              aHtml += `
+              <div class="bg-white p-3 rounded-xl shadow-sm border border-gray-100 flex justify-between items-center">
+                <span class="text-sm font-semibold text-gray-600">${cleanDate(a.date)}</span>
+                <span class="text-xs font-bold px-3 py-1 rounded-full ${isPresent ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${a.status}</span>
+              </div>`;
+            });
+          }
+          document.getElementById('attendanceHistoryList').innerHTML = aHtml;
+        } else {
+           document.getElementById('marksHistoryList').innerHTML = '<p class="text-red-500 text-sm text-center bg-red-50 p-3 rounded-lg">Unable to load marks.</p>';
+           document.getElementById('attendanceHistoryList').innerHTML = '<p class="text-red-500 text-sm text-center bg-red-50 p-3 rounded-lg">Unable to load attendance.</p>';
+        }
+
+        if (foldersReq && foldersReq.ok) {
+          const btnClass = document.getElementById('btn-class-materials');
+          const btnCommon = document.getElementById('btn-common-resources');
+
+          if (foldersReq.batchFolder) {
+            btnClass.onclick = () => window.open(foldersReq.batchFolder, '_blank');
+            btnClass.classList.remove('opacity-70');
+          } else {
+            btnClass.onclick = () => alert("Class Materials folder has not been assigned for your batch yet.");
+            btnClass.classList.remove('opacity-70');
+          }
+
+          if (foldersReq.globalUrl) {
+            btnCommon.onclick = () => window.open(foldersReq.globalUrl, '_blank');
+            btnCommon.classList.remove('opacity-70');
+          } else {
+            btnCommon.onclick = () => alert("Common Resources folder is currently empty.");
+            btnCommon.classList.remove('opacity-70');
+          }
+        }
+
+      } catch (err) {
+        console.error("Critical rendering error:", err);
+      } finally {
+        stopLoader();
+      }
+    }
+
+    loadDashboardData();
   </script>
 </body>
 </html>
