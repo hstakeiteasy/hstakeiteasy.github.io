@@ -198,7 +198,9 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyVJ-gPQWSqjcEwISrKO1OuXU3fCuGs2PHpbDHfAqYoT2x3BEAc8MdGnysSgypHG0E/exec";
     
-    function returnToPortal() { window.close(); window.location.href = "student.html"; }
+    function returnToPortal() {
+      window.location.replace("student.html");
+    }
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -244,7 +246,7 @@
     setInterval(updateResetTimers, 1000); updateResetTimers();
 
     let quizData = [], correctAnswers = [], currentSessionId = null;
-    let currentIndex = 0, userAnswers = [], timerInterval, timeLeft = 300;
+    let currentIndex = 0, userAnswers = [], timerInterval, timeLeft = 300, quizEndTime = 0;
     let isSubmitting = false;
 
     loadLeaderboard();
@@ -392,13 +394,25 @@
     }
 
     function startTimer() {
-      const display = document.getElementById('timerDisplay'); display.classList.remove('text-red-500', 'animate-pulse'); display.classList.add('text-indigo-600');
-      timerInterval = setInterval(() => {
-        timeLeft--;
+      const display = document.getElementById('timerDisplay');
+      display.classList.remove('text-red-500', 'animate-pulse');
+      display.classList.add('text-indigo-600');
+
+      clearInterval(timerInterval);
+      quizEndTime = Date.now() + (300 * 1000);
+
+      const updateTick = () => {
+        timeLeft = Math.max(0, Math.ceil((quizEndTime - Date.now()) / 1000));
         display.innerHTML = `<i class="fa-regular fa-clock text-lg"></i> ${String(Math.floor(timeLeft / 60)).padStart(2, '0')}:${String(timeLeft % 60).padStart(2, '0')}`;
-        if (timeLeft <= 60) { display.classList.remove('text-indigo-600'); display.classList.add('text-red-500', 'animate-pulse'); }
+        if (timeLeft <= 60) {
+          display.classList.remove('text-indigo-600');
+          display.classList.add('text-red-500', 'animate-pulse');
+        }
         if (timeLeft <= 0) finishChallenge();
-      }, 1000);
+      };
+
+      updateTick();
+      timerInterval = setInterval(updateTick, 1000);
     }
 
     async function finishChallenge() {
