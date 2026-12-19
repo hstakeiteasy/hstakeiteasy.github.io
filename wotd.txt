@@ -1,0 +1,25 @@
+# Word of the Day Data
+# Format: DATE | WORD | PART OF SPEECH | PRONUNCIATION | MEANING
+# Lines starting with # are comments.
+# Date format: YYYY-MM-DD
+
+2026-01-01 | sesquipedalian | Noun | /ˌsɛs.kwɪ.pɪˈdeɪ.li.ən/ | A person who uses long words.
+2026-01-02 | octothorpe | Noun | /ˈɒk.toʊ.θɔːrp/ | The hash or square symbol (#), used mainly in telephony and computing.
+2026-01-03 | loquacious | Adjective | /loʊˈkweɪ.ʃəs/ | Talkative; chatty.
+2026-01-04 | melancholy | Noun | /ˈmɛl.ənˌkɑː.li/ | A deep, pensive, and long-lasting sadness.
+2026-01-05 | ephemeral | Adjective | /ɪˈfɛm.ər.əl/ | Lasting for a very short time.
+2026-01-06 | serendipity | Noun | /ˌsɛr.ənˈdɪp.ɪ.ti/ | The occurrence of events by chance in a happy or beneficial way.
+2026-01-07 | resilient | Adjective | /rɪˈzɪl.jənt/ | Able to withstand or recover quickly from difficult conditions.
+2026-01-08 | ubiquitous | Adjective | /juːˈbɪk.wɪ.təs/ | Present, appearing, or found everywhere.
+2026-01-09 | eloquent | Adjective | /ˈɛl.ə.kwənt/ | Fluent or persuasive in speaking or writing.
+2026-01-10 | pragmatic | Adjective | /præɡˈmæt.ɪk/ | Dealing with things sensibly and realistically.
+2026-01-11 | candor | Noun | /ˈkæn.dɚ/ | The quality of being open and honest in expression.
+2026-01-12 | meticulous | Adjective | /məˈtɪk.jə.ləs/ | Showing great attention to detail; very careful and precise.
+2026-01-13 | ambivalent | Adjective | /æmˈbɪv.ə.lənt/ | Having mixed feelings or contradictory ideas about something.
+2026-01-14 | tenacious | Adjective | /təˈneɪ.ʃəs/ | Tending to keep a firm hold of something; persistent.
+2026-01-15 | altruistic | Adjective | /ˌæl.truˈɪs.tɪk/ | Showing selfless concern for the well-being of others.
+2026-01-16 | pragmatic | Adjective | /præɡˈmæt.ɪk/ | Dealing with things sensibly and realistically.
+2026-01-17 | lucid | Adjective | /ˈluː.sɪd/ | Expressed clearly; easy to understand.
+2026-01-18 | benevolent | Adjective | /bəˈnɛv.əl.ənt/ | Well-meaning and kindly.
+2026-01-19 | intricate | Adjective | /ˈɪn.trɪ.kət/ | Very complicated or detailed.
+2026-01-20 | profound | Adjective | /prəˈfaʊnd/ | Very great or intense; deep.
