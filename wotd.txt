@@ -21,5 +21,5 @@
 2026-01-16 | pragmatic | Adjective | /præɡˈmæt.ɪk/ | Dealing with things sensibly and realistically.
 2026-01-17 | lucid | Adjective | /ˈluː.sɪd/ | Expressed clearly; easy to understand.
 2026-01-18 | benevolent | Adjective | /bəˈnɛv.əl.ənt/ | Well-meaning and kindly.
-2026-01-19 | intricate | Adjective | /ˈɪn.trɪ.kət/ | Very complicated or detailed.
-2026-01-20 | profound | Adjective | /prəˈfaʊnd/ | Very great or intense; deep.
+2026-12-19 | intricate | Adjective | /ˈɪn.trɪ.kət/ | Very complicated or detailed.
+2026-12-20 | profound | Adjective | /prəˈfaʊnd/ | Very great or intense; deep.
