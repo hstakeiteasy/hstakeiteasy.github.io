@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>English Learning Course Player</title>
   <style>
     * {
@@ -13,21 +13,32 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* FIX 1: do NOT block touch scrolling on html/body */
     html, body {
       width: 100%;
       height: 100%;
       background: #12161f;
       overflow: hidden;
+      overscroll-behavior: none;
     }
 
+    /* FIX 2: use 100% + fallback instead of only 100dvh */
     .player-shell {
-      width: 100vw;
+      width: 100%;
+      height: 100%;
+      /* WebView fallback chain */
+      height: 100vh;
       height: 100dvh;
       max-width: 100%;
       display: flex;
       flex-direction: column;
       background: #12161f;
       overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
     }
 
     .video-container {
@@ -36,6 +47,8 @@
       aspect-ratio: 16 / 9;
       background: #000;
       flex-shrink: 0;
+      /* FIX: allow iframe to receive touch but prevent page-level scroll interference */
+      touch-action: manipulation;
     }
 
     .video-container iframe {
@@ -72,8 +85,10 @@
       text-overflow: ellipsis;
     }
 
+    /* FIX 3: min-height:0 is critical for flex child to scroll */
     .lecture-list {
       flex: 1 1 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -81,9 +96,14 @@
       background: #12161f;
       overflow-y: auto;
       overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
+      -webkit-overflow-scrolling: touch; /* iOS / WebView momentum */
+      overscroll-behavior: contain;      /* FIX: don't bubble scroll to parent */
+      touch-action: pan-y;               /* FIX: allow vertical touch scroll */
       scrollbar-width: thin;
       scrollbar-color: #3b4a62 #1a202c;
+      position: relative;
+      /* FIX: ensure it doesn't collapse */
+      height: auto;
     }
 
     .lecture-list::-webkit-scrollbar {
@@ -110,6 +130,10 @@
       transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
       border: 2px solid transparent;
       flex-shrink: 0;
+      /* FIX: prevent long-press text selection in WebView */
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .lecture-item:active {
@@ -339,70 +363,27 @@
     <div class="player-footer">
       <div class="hint">
         <span>💡</span>
-        <kbd>click</kbd>
+        <kbd>tap</kbd>
         <span>any lesson to play</span>
       </div>
       <div class="hint">
-        <kbd>↑ ↓</kbd>
-        <span>scroll list</span>
+        <kbd>↕</kbd>
+        <span>swipe list</span>
       </div>
     </div>
   </div>
 
   <script>
     (function() {
-      // English learning videos — replace IDs if any become unavailable
-      // Recommended channels from search results: BBC Learning English, English with Lucy,
-      // EnglishClass101, Rachel's English, mmmEnglish, Learn English with TV Series
       const lectures = [
-        {
-          id: '1i9kcBHX2Nw',
-          title: 'English Grammar: Tenses Made Easy',
-          duration: '14:22',
-          instructor: 'EnglishClass101'
-        },
-        {
-          id: '1eRj0K5f3w4',
-          title: 'Speak English Fluently: Daily Conversation',
-          duration: '21:08',
-          instructor: 'Speak English With Vanessa'
-        },
-        {
-          id: '6R4pVnF3J2I',
-          title: '100 Most Common English Words',
-          duration: '11:45',
-          instructor: 'English with Lucy'
-        },
-        {
-          id: 'o3s2z1M2e8Q',
-          title: 'How to Improve English Pronunciation',
-          duration: '16:30',
-          instructor: 'mmmEnglish'
-        },
-        {
-          id: 'zJ2h7fL9c1A',
-          title: 'English Listening Practice: Beginner',
-          duration: '19:50',
-          instructor: 'Learn English with TV Series'
-        },
-        {
-          id: 'vL2k8sP4m9T',
-          title: 'Business English: Email Writing',
-          duration: '13:18',
-          instructor: 'BBC Learning English'
-        },
-        {
-          id: 'K7j1n5m3x8R',
-          title: 'Phrasal Verbs You Need to Know',
-          duration: '17:40',
-          instructor: 'English with Lucy'
-        },
-        {
-          id: 'c8yvN5oOKHY',
-          title: '20 Useful Work Email Phrases',
-          duration: '12:05',
-          instructor: 'Business English'
-        }
+        { id: '1i9kcBHX2Nw', title: 'English Grammar: Tenses Made Easy', duration: '14:22', instructor: 'EnglishClass101' },
+        { id: '-s-h-eebSgw', title: 'Speak English Fluently: Daily Conversation', duration: '21:08', instructor: 'Speak English With Vanessa' },
+        { id: 'lKsvLGdoIH8', title: '100 Most Common English Words', duration: '11:45', instructor: 'English with Lucy' },
+        { id: 'o3s2z1M2e8Q', title: 'How to Improve English Pronunciation', duration: '16:30', instructor: 'mmmEnglish' },
+        { id: 'zJ2h7fL9c1A', title: 'English Listening Practice: Beginner', duration: '19:50', instructor: 'Learn English with TV Series' },
+        { id: 'vL2k8sP4m9T', title: 'Business English: Email Writing', duration: '13:18', instructor: 'BBC Learning English' },
+        { id: 'K7j1n5m3x8R', title: 'Phrasal Verbs You Need to Know', duration: '17:40', instructor: 'English with Lucy' },
+        { id: 'c8yvN5oOKHY', title: '20 Useful Work Email Phrases', duration: '12:05', instructor: 'Business English' }
       ];
 
       const mainFrame = document.getElementById('mainVideoFrame');
@@ -447,23 +428,23 @@
 
           details.appendChild(duration);
           details.appendChild(instructor);
-
           info.appendChild(title);
           info.appendChild(details);
-
           card.appendChild(thumb);
           card.appendChild(info);
 
-          card.addEventListener('click', () => {
+          // FIX: use pointerup instead of click for WebView reliability
+          card.addEventListener('pointerup', function(e) {
+            e.preventDefault();
             mainFrame.src = embedUrl(lecture.id);
             currentLabel.textContent = lecture.title;
-
-            document.querySelectorAll('.lecture-item').forEach(el => {
-              el.classList.remove('active');
-            });
+            document.querySelectorAll('.lecture-item').forEach(el => el.classList.remove('active'));
             card.classList.add('active');
-
-            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            try {
+              card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } catch (err) {
+              card.scrollIntoView();
+            }
           });
 
           lectureList.appendChild(card);
@@ -477,6 +458,7 @@
         }
       }
 
+      // Keyboard scroll (desktop only)
       document.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown') {
           lectureList.scrollBy({ top: 90, behavior: 'smooth' });
