@@ -79,6 +79,22 @@
     <!-- HOME PAGE -->
     <div id="page-home" class="page-section active space-y-6">
 
+      <!-- ✅ WORD OF THE DAY (ADDED ABOVE CAROUSEL) -->
+      <div id="wordOfDayCard" class="bg-gradient-to-br from-indigo-50 via-white to-blue-50 p-5 rounded-2xl border border-indigo-100 shadow-sm relative overflow-hidden">
+        <i class="fa-solid fa-book-open-reader absolute -top-3 -right-3 text-7xl text-indigo-500 opacity-10"></i>
+        <div class="flex justify-between items-center mb-2 relative z-10">
+          <h3 class="text-xs font-black text-indigo-600 uppercase tracking-widest flex items-center gap-1.5">
+            <i class="fa-solid fa-lightbulb text-yellow-500"></i> Word of the Day
+          </h3>
+          <button onclick="loadWordOfTheDay(true)" class="text-indigo-400 hover:text-indigo-600 transition text-sm w-7 h-7 rounded-full bg-white/70 border border-indigo-100 flex items-center justify-center active:scale-90" title="Refresh word">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+        <div id="wotdContent" class="relative z-10">
+          <p class="text-sm text-gray-400 font-medium"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading word of the day...</p>
+        </div>
+      </div>
+
       <!-- CAROUSEL SECTION (UPDATED WITH 3 IMAGES) -->
       <div class="relative w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-gray-50">
         <div id="carouselInner" class="flex w-full transition-transform duration-500 ease-in-out">
@@ -305,6 +321,73 @@
 
     const quotes = ["Education is the most powerful weapon which you can use to change the world.", "The future belongs to those who believe in the beauty of their dreams.", "Success is not final, failure is not fatal: it is the courage to continue that counts.", "The only way to do great work is to love what you do.", "Believe you can and you're halfway there."];
     document.getElementById('dailyQuote').innerText = `"${quotes[Math.floor(Math.random() * quotes.length)]}"`;
+
+    /* ✅ WORD OF THE DAY (WOTD API) */
+    async function loadWordOfTheDay(forceRefresh = false) {
+      const container = document.getElementById('wotdContent');
+      if (!container) return;
+      container.innerHTML = `<p class="text-sm text-gray-400 font-medium"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading word of the day...</p>`;
+
+      try {
+        // Cache today's word in localStorage to avoid unnecessary API calls (rate limit: 10/min)
+        const today = new Date().toISOString().slice(0, 10);
+        const cacheKey = 'wotd_cache_' + today;
+        let data = null;
+
+        if (!forceRefresh) {
+          const cached = localStorage.getItem(cacheKey);
+          if (cached) {
+            try { data = JSON.parse(cached); } catch (e) { data = null; }
+          }
+        }
+
+        if (!data) {
+          const res = await fetch(`https://api.wotd.site/query?date=${today}`, {
+            headers: { 'Accept': 'application/json' }
+          });
+          if (!res.ok) throw new Error('WOTD API error');
+          data = await res.json();
+          try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}
+        }
+
+        if (!data || !data.word) {
+          throw new Error('No word data');
+        }
+
+        const posBadge = data.pos ? `<span class="text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full">${escapeHtmlWotd(data.pos)}</span>` : '';
+        const ipaText = data.ipa ? `<span class="text-xs text-gray-400 font-mono">${escapeHtmlWotd(data.ipa)}</span>` : '';
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-baseline gap-2 mb-1">
+            <h4 class="text-2xl font-black text-indigo-700 tracking-tight">${escapeHtmlWotd(data.word)}</h4>
+            ${posBadge}
+            ${ipaText}
+          </div>
+          <p class="text-sm text-gray-600 font-medium leading-snug">${escapeHtmlWotd(data.definition || 'No definition available.')}</p>
+          <p class="text-[10px] text-gray-400 font-semibold mt-2 uppercase tracking-wider">${escapeHtmlWotd(data.date || today)} • Powered by WOTD</p>
+        `;
+      } catch (err) {
+        console.error('WOTD fetch failed:', err);
+        container.innerHTML = `
+          <div class="flex flex-col gap-1">
+            <p class="text-sm text-gray-500 font-medium">Unable to load Word of the Day right now.</p>
+            <button onclick="loadWordOfTheDay(true)" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 underline self-start mt-1">Tap to retry</button>
+          </div>
+        `;
+      }
+    }
+
+    function escapeHtmlWotd(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Load Word of the Day on page start
+    loadWordOfTheDay();
 
     function nav(pageId) {
       document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
