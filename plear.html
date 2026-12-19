@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>English Learning Course Player</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #12161f;
+      overflow: hidden;
+    }
+
+    .player-shell {
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #12161f;
+      overflow: hidden;
+    }
+
+    .video-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      flex-shrink: 0;
+    }
+
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .current-lecture-bar {
+      padding: 10px 16px;
+      background: #181d28;
+      border-bottom: 1px solid #2a3140;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #eef2f8;
+      flex-shrink: 0;
+    }
+
+    .current-lecture-bar i {
+      font-style: normal;
+      font-size: 1.15rem;
+    }
+
+    .current-lecture-bar span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lecture-list {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 12px 14px 12px;
+      background: #12161f;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: #3b4a62 #1a202c;
+    }
+
+    .lecture-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .lecture-list::-webkit-scrollbar-track {
+      background: #1a202c;
+    }
+
+    .lecture-list::-webkit-scrollbar-thumb {
+      background: #3b4a62;
+      border-radius: 10px;
+    }
+
+    .lecture-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #1d2330;
+      border-radius: 20px;
+      padding: 10px 14px 10px 10px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+    }
+
+    .lecture-item:active {
+      transform: scale(0.995);
+    }
+
+    .lecture-item:hover {
+      background: #242b3b;
+    }
+
+    .lecture-item.active {
+      background: #1b2b44;
+      border-color: #5b8ac9;
+      box-shadow: 0 0 0 1px rgba(91, 138, 201, 0.35);
+    }
+
+    .lecture-item.active .lecture-title {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .lecture-item.active .lecture-duration {
+      background: #b7d0f5;
+      color: #0e1e33;
+      font-weight: 700;
+    }
+
+    .lecture-thumb {
+      width: 96px;
+      aspect-ratio: 16 / 9;
+      background: #0f141e;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      position: relative;
+    }
+
+    .lecture-thumb::after {
+      content: "";
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(2px);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    .lecture-thumb::before {
+      content: "▶";
+      position: absolute;
+      color: white;
+      font-size: 0.85rem;
+      z-index: 2;
+      top: 50%;
+      left: 50%;
+      transform: translate(-45%, -50%);
+      opacity: 0.95;
+    }
+
+    .lecture-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .lecture-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #eef2f8;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lecture-details {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: #9aa9bf;
+      flex-wrap: wrap;
+    }
+
+    .lecture-duration {
+      background: #2c3547;
+      color: #d5e0f0;
+      padding: 3px 10px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.7rem;
+      letter-spacing: 0.2px;
+    }
+
+    .lecture-instructor {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+      color: #9aa9bf;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 160px;
+    }
+
+    .lecture-instructor::before {
+      content: "👤";
+      font-size: 0.7rem;
+      opacity: 0.85;
+    }
+
+    .player-footer {
+      padding: 10px 16px;
+      background: #161b24;
+      border-top: 1px solid #262e3c;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      color: #8c9bb0;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+
+    .hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hint kbd {
+      background: #283140;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #ced9eb;
+      border: 1px solid #3b465a;
+    }
+
+    @media (max-width: 520px) {
+      .lecture-item {
+        padding: 8px 10px 8px 8px;
+        gap: 12px;
+      }
+      .lecture-thumb {
+        width: 82px;
+      }
+      .lecture-title {
+        font-size: 0.88rem;
+      }
+      .lecture-instructor {
+        max-width: 110px;
+      }
+      .current-lecture-bar {
+        padding: 9px 14px;
+        font-size: 0.88rem;
+      }
+      .player-footer {
+        padding: 9px 14px;
+        font-size: 0.73rem;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .lecture-thumb {
+        width: 68px;
+      }
+      .lecture-title {
+        font-size: 0.82rem;
+      }
+      .lecture-instructor {
+        display: none;
+      }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) {
+      .video-container {
+        aspect-ratio: 16 / 9;
+        max-height: 55vh;
+      }
+      .lecture-list {
+        gap: 6px;
+        padding: 8px;
+      }
+      .lecture-item {
+        padding: 6px 10px;
+      }
+      .lecture-thumb {
+        width: 72px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="player-shell">
+    <div class="video-container">
+      <iframe id="mainVideoFrame"
+              src="https://www.youtube.com/embed/8bJ252bB2eY?rel=0&modestbranding=1&enablejsapi=1"
+              title="English Learning Video"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+      </iframe>
+    </div>
+
+    <div class="current-lecture-bar">
+      <i>🎬</i>
+      <span id="currentLectureLabel">English Grammar: Tenses Made Easy</span>
+    </div>
+
+    <div class="lecture-list" id="lectureList"></div>
+
+    <div class="player-footer">
+      <div class="hint">
+        <span>💡</span>
+        <kbd>click</kbd>
+        <span>any lesson to play</span>
+      </div>
+      <div class="hint">
+        <kbd>↑ ↓</kbd>
+        <span>scroll list</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // English learning videos — replace IDs if any become unavailable
+      // Recommended channels from search results: BBC Learning English, English with Lucy,
+      // EnglishClass101, Rachel's English, mmmEnglish, Learn English with TV Series
+      const lectures = [
+        {
+          id: '1i9kcBHX2Nw',
+          title: 'English Grammar: Tenses Made Easy',
+          duration: '14:22',
+          instructor: 'EnglishClass101'
+        },
+        {
+          id: '1eRj0K5f3w4',
+          title: 'Speak English Fluently: Daily Conversation',
+          duration: '21:08',
+          instructor: 'Speak English With Vanessa'
+        },
+        {
+          id: '6R4pVnF3J2I',
+          title: '100 Most Common English Words',
+          duration: '11:45',
+          instructor: 'English with Lucy'
+        },
+        {
+          id: 'o3s2z1M2e8Q',
+          title: 'How to Improve English Pronunciation',
+          duration: '16:30',
+          instructor: 'mmmEnglish'
+        },
+        {
+          id: 'zJ2h7fL9c1A',
+          title: 'English Listening Practice: Beginner',
+          duration: '19:50',
+          instructor: 'Learn English with TV Series'
+        },
+        {
+          id: 'vL2k8sP4m9T',
+          title: 'Business English: Email Writing',
+          duration: '13:18',
+          instructor: 'BBC Learning English'
+        },
+        {
+          id: 'K7j1n5m3x8R',
+          title: 'Phrasal Verbs You Need to Know',
+          duration: '17:40',
+          instructor: 'English with Lucy'
+        },
+        {
+          id: 'c8yvN5oOKHY',
+          title: '20 Useful Work Email Phrases',
+          duration: '12:05',
+          instructor: 'Business English'
+        }
+      ];
+
+      const mainFrame = document.getElementById('mainVideoFrame');
+      const lectureList = document.getElementById('lectureList');
+      const currentLabel = document.getElementById('currentLectureLabel');
+
+      function embedUrl(id) {
+        return `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1&enablejsapi=1`;
+      }
+
+      function renderLectures() {
+        lectureList.innerHTML = '';
+
+        lectures.forEach((lecture, index) => {
+          const card = document.createElement('div');
+          card.className = 'lecture-item';
+          card.dataset.id = lecture.id;
+          card.dataset.index = index;
+          card.dataset.title = lecture.title;
+
+          const thumb = document.createElement('div');
+          thumb.className = 'lecture-thumb';
+          thumb.style.backgroundImage = `url(https://img.youtube.com/vi/${lecture.id}/mqdefault.jpg)`;
+
+          const info = document.createElement('div');
+          info.className = 'lecture-info';
+
+          const title = document.createElement('div');
+          title.className = 'lecture-title';
+          title.textContent = lecture.title;
+
+          const details = document.createElement('div');
+          details.className = 'lecture-details';
+
+          const duration = document.createElement('span');
+          duration.className = 'lecture-duration';
+          duration.textContent = lecture.duration;
+
+          const instructor = document.createElement('span');
+          instructor.className = 'lecture-instructor';
+          instructor.textContent = lecture.instructor;
+
+          details.appendChild(duration);
+          details.appendChild(instructor);
+
+          info.appendChild(title);
+          info.appendChild(details);
+
+          card.appendChild(thumb);
+          card.appendChild(info);
+
+          card.addEventListener('click', () => {
+            mainFrame.src = embedUrl(lecture.id);
+            currentLabel.textContent = lecture.title;
+
+            document.querySelectorAll('.lecture-item').forEach(el => {
+              el.classList.remove('active');
+            });
+            card.classList.add('active');
+
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+
+          lectureList.appendChild(card);
+        });
+
+        const first = lectureList.querySelector('.lecture-item');
+        if (first) {
+          first.classList.add('active');
+          mainFrame.src = embedUrl(lectures[0].id);
+          currentLabel.textContent = lectures[0].title;
+        }
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          lectureList.scrollBy({ top: 90, behavior: 'smooth' });
+          e.preventDefault();
+        } else if (e.key === 'ArrowUp') {
+          lectureList.scrollBy({ top: -90, behavior: 'smooth' });
+          e.preventDefault();
+        }
+      });
+
+      renderLectures();
+    })();
+  </script>
+</body>
+</html>
