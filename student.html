@@ -13,7 +13,6 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     .nav-center-btn { transform: translateY(-20px); box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4); }
     
-    /* 🛡️ SMOOTH SCROLL & CUSTOM SCROLLBAR FOR ANALYSIS */
     .smooth-scroll {
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
@@ -79,7 +78,7 @@
     <!-- HOME PAGE -->
     <div id="page-home" class="page-section active space-y-6">
 
-      <!-- ✅ WORD OF THE DAY (ABOVE CAROUSEL) -->
+      <!-- ✅ WORD OF THE DAY (ABOVE CAROUSEL) — DIRECT TXT FETCH -->
       <div id="wordOfDayCard" class="bg-gradient-to-br from-indigo-50 via-white to-blue-50 p-5 rounded-2xl border border-indigo-100 shadow-sm relative overflow-hidden">
         <i class="fa-solid fa-book-open-reader absolute -top-3 -right-3 text-7xl text-indigo-500 opacity-10"></i>
         <div class="flex justify-between items-center mb-2 relative z-10">
@@ -314,7 +313,7 @@
     const quotes = ["Education is the most powerful weapon which you can use to change the world.", "The future belongs to those who believe in the beauty of their dreams.", "Success is not final, failure is not fatal: it is the courage to continue that counts.", "The only way to do great work is to love what you do.", "Believe you can and you're halfway there."];
     document.getElementById('dailyQuote').innerText = `"${quotes[Math.floor(Math.random() * quotes.length)]}"`;
 
-    /* ✅ WORD OF THE DAY — multi-proxy fallback (WebView safe, no Apps Script) */
+    /* ✅ WORD OF THE DAY — DIRECT FETCH FROM YOUR GITHUB TXT (NO PROXY, NO API) */
     async function loadWordOfTheDay(forceRefresh = false) {
       const container = document.getElementById('wotdContent');
       if (!container) return;
@@ -325,7 +324,7 @@
         const cacheKey = 'wotd_cache_' + today;
         let data = null;
 
-        // 1) cache first
+        // 1) Cache first (fast, no network)
         if (!forceRefresh) {
           const cached = localStorage.getItem(cacheKey);
           if (cached) {
@@ -333,38 +332,23 @@
           }
         }
 
-        // 2) try direct + proxies
+        // 2) Fetch from YOUR github txt file only
         if (!data) {
-          const target = `https://api.wotd.site/query?date=${today}`;
-          const sources = [
-            target,
-            `https://corsproxy.io/?${encodeURIComponent(target)}`,
-            `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
-            `https://thingproxy.freeboard.io/fetch/${target}`,
-            `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`,
-            `https://cors.eu.org/${target}`
-          ];
+          // 👇 Your txt file on GitHub Pages
+          const WOTD_TXT_URL = 'https://hstakeiteasy.github.io/wotd.txt';
 
-          for (const url of sources) {
-            try {
-              const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-              if (!res.ok) continue;
-              let json = await res.json();
-              if (json && json.contents && !json.word) {
-                try { json = JSON.parse(json.contents); } catch (e) {}
-              }
-              if (json && json.word) {
-                data = json;
-                try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}
-                break;
-              }
-            } catch (e) {
-              continue;
-            }
-          }
+          const res = await fetch(WOTD_TXT_URL + '?_t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('WOTD txt fetch failed: ' + res.status);
+
+          const text = await res.text();
+          const parsed = parseWotdTxt(text, today);
+          if (!parsed) throw new Error('No entry for ' + today);
+
+          data = parsed;
+          try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}
         }
 
-        if (!data || !data.word) throw new Error('All sources failed');
+        if (!data || !data.word) throw new Error('No word data');
 
         const posBadge = data.pos
           ? `<span class="text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full">${escapeHtmlWotd(data.pos)}</span>`
@@ -380,7 +364,7 @@
             ${ipaText}
           </div>
           <p class="text-sm text-gray-600 font-medium leading-snug">${escapeHtmlWotd(data.definition || 'No definition available.')}</p>
-          <p class="text-[10px] text-gray-400 font-semibold mt-2 uppercase tracking-wider">${escapeHtmlWotd(data.date || today)} • Powered by WOTD</p>
+          <p class="text-[10px] text-gray-400 font-semibold mt-2 uppercase tracking-wider">${escapeHtmlWotd(data.date || today)} • Word of the Day</p>
         `;
       } catch (err) {
         console.error('WOTD fetch failed:', err);
@@ -391,6 +375,33 @@
           </div>
         `;
       }
+    }
+
+    /* Parse the txt file for a specific date */
+    function parseWotdTxt(text, targetDate) {
+      const lines = text.split(/\r?\n/);
+      let firstValid = null;
+
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line || line.startsWith('#')) continue;
+        const parts = line.split('|').map(s => s.trim());
+        if (parts.length < 5) continue;
+
+        const [date, word, pos, ipa, ...defParts] = parts;
+        const entry = {
+          date: date,
+          word: word,
+          pos: pos,
+          ipa: ipa,
+          definition: defParts.join(' | ')
+        };
+
+        if (date === targetDate) return entry;   // exact match for today
+        if (!firstValid) firstValid = entry;      // fallback
+      }
+
+      return firstValid;
     }
 
     function escapeHtmlWotd(str) {
