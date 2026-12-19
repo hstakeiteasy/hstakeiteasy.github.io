@@ -78,7 +78,21 @@
     <!-- HOME PAGE -->
     <div id="page-home" class="page-section active space-y-6">
 
-      <!-- ✅ WORD OF THE DAY (ABOVE CAROUSEL) — DIRECT TXT FETCH -->
+      <!-- CAROUSEL SECTION (3 IMAGES) -->
+      <div class="relative w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-gray-50">
+        <div id="carouselInner" class="flex w-full transition-transform duration-500 ease-in-out">
+          <img src="https://raw.githubusercontent.com/hstakeiteasy/hstakeiteasy.github.io/refs/heads/main/static/1.jpg" alt="Slide 1" class="w-full h-auto object-contain flex-shrink-0 block">
+          <img src="https://raw.githubusercontent.com/hstakeiteasy/hstakeiteasy.github.io/refs/heads/main/static/2.jpg" alt="Slide 2" class="w-full h-auto object-contain flex-shrink-0 block">
+          <img src="https://raw.githubusercontent.com/hstakeiteasy/hstakeiteasy.github.io/refs/heads/main/static/3.png" alt="Slide 3" class="w-full h-auto object-contain flex-shrink-0 block">
+        </div>
+        <div class="absolute bottom-2 left-0 right-0 flex justify-center gap-1.5 z-10">
+          <button onclick="goToSlide(0)" class="w-2 h-2 rounded-full bg-blue-600 transition-all carousel-dot shadow-sm scale-110"></button>
+          <button onclick="goToSlide(1)" class="w-2 h-2 rounded-full bg-blue-600/40 transition-all carousel-dot shadow-sm"></button>
+          <button onclick="goToSlide(2)" class="w-2 h-2 rounded-full bg-blue-600/40 transition-all carousel-dot shadow-sm"></button>
+        </div>
+      </div>
+
+      <!-- ✅ WORD OF THE DAY — DIRECT TXT FETCH -->
       <div id="wordOfDayCard" class="bg-gradient-to-br from-indigo-50 via-white to-blue-50 p-5 rounded-2xl border border-indigo-100 shadow-sm relative overflow-hidden">
         <i class="fa-solid fa-book-open-reader absolute -top-3 -right-3 text-7xl text-indigo-500 opacity-10"></i>
         <div class="flex justify-between items-center mb-2 relative z-10">
@@ -91,20 +105,6 @@
         </div>
         <div id="wotdContent" class="relative z-10">
           <p class="text-sm text-gray-400 font-medium"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading word of the day...</p>
-        </div>
-      </div>
-
-      <!-- CAROUSEL SECTION (3 IMAGES) -->
-      <div class="relative w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-gray-50">
-        <div id="carouselInner" class="flex w-full transition-transform duration-500 ease-in-out">
-          <img src="https://raw.githubusercontent.com/hstakeiteasy/hstakeiteasy.github.io/refs/heads/main/static/1.jpg" alt="Slide 1" class="w-full h-auto object-contain flex-shrink-0 block">
-          <img src="https://raw.githubusercontent.com/hstakeiteasy/hstakeiteasy.github.io/refs/heads/main/static/2.jpg" alt="Slide 2" class="w-full h-auto object-contain flex-shrink-0 block">
-          <img src="https://raw.githubusercontent.com/hstakeiteasy/hstakeiteasy.github.io/refs/heads/main/static/3.png" alt="Slide 3" class="w-full h-auto object-contain flex-shrink-0 block">
-        </div>
-        <div class="absolute bottom-2 left-0 right-0 flex justify-center gap-1.5 z-10">
-          <button onclick="goToSlide(0)" class="w-2 h-2 rounded-full bg-blue-600 transition-all carousel-dot shadow-sm scale-110"></button>
-          <button onclick="goToSlide(1)" class="w-2 h-2 rounded-full bg-blue-600/40 transition-all carousel-dot shadow-sm"></button>
-          <button onclick="goToSlide(2)" class="w-2 h-2 rounded-full bg-blue-600/40 transition-all carousel-dot shadow-sm"></button>
         </div>
       </div>
 
@@ -415,7 +415,6 @@
         .replace(/'/g, "&#39;");
     }
 
-    // Load WOTD on page start
     loadWordOfTheDay();
 
     /* ✅ QUOTE OF THE DAY (BENGALI) — DIRECT FETCH FROM YOUR GITHUB TXT */
@@ -453,7 +452,6 @@
         quoteEl.innerText = display;
       } catch (err) {
         console.error('Quote fetch failed:', err);
-        // Silent fallback — keep the default Bengali quote already in HTML
       }
     }
 
@@ -481,7 +479,6 @@
       return firstValid;
     }
 
-    // Load Quote on page start
     loadDailyQuote();
 
     function nav(pageId) {
@@ -520,7 +517,6 @@
       return d.toLocaleDateString('en-IN', {day:'2-digit', month:'2-digit', year:'numeric'});
     }
 
-    // --- CAROUSEL LOGIC FOR 3 IMAGES ---
     let currentSlide = 0;
     function goToSlide(index) {
       currentSlide = index;
@@ -600,7 +596,6 @@
       }
     }
 
-    // --- HELP MODAL LOGIC ---
     function openHelpModal() {
       const studentName = localStorage.getItem('studentName') || 'Student';
       document.getElementById('helpName').value = studentName;
