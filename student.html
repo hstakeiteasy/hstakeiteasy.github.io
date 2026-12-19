@@ -79,7 +79,7 @@
     <!-- HOME PAGE -->
     <div id="page-home" class="page-section active space-y-6">
 
-      <!-- ✅ WORD OF THE DAY (ADDED ABOVE CAROUSEL) -->
+      <!-- ✅ WORD OF THE DAY (ABOVE CAROUSEL) -->
       <div id="wordOfDayCard" class="bg-gradient-to-br from-indigo-50 via-white to-blue-50 p-5 rounded-2xl border border-indigo-100 shadow-sm relative overflow-hidden">
         <i class="fa-solid fa-book-open-reader absolute -top-3 -right-3 text-7xl text-indigo-500 opacity-10"></i>
         <div class="flex justify-between items-center mb-2 relative z-10">
@@ -95,7 +95,7 @@
         </div>
       </div>
 
-      <!-- CAROUSEL SECTION (UPDATED WITH 3 IMAGES) -->
+      <!-- CAROUSEL SECTION (3 IMAGES) -->
       <div class="relative w-full rounded-2xl overflow-hidden shadow-sm border border-gray-100 bg-gray-50">
         <div id="carouselInner" class="flex w-full transition-transform duration-500 ease-in-out">
           <img src="https://raw.githubusercontent.com/hstakeiteasy/hstakeiteasy.github.io/refs/heads/main/static/1.jpg" alt="Slide 1" class="w-full h-auto object-contain flex-shrink-0 block">
@@ -201,10 +201,9 @@
 
   </div>
 
-  <!-- 📊 TEST ANALYSIS MODAL (WITH SMOOTH SCROLL) -->
+  <!-- 📊 TEST ANALYSIS MODAL -->
   <div id="testAnalysisModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-[70] p-4 transition-opacity">
     <div class="bg-white p-6 rounded-2xl w-full max-w-sm shadow-2xl relative overflow-hidden flex flex-col max-h-[90vh]">
-      <!-- Decorative Header Bar -->
       <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-indigo-500 to-purple-600"></div>
       
       <div class="flex justify-between items-center mb-4 mt-2 shrink-0">
@@ -212,16 +211,13 @@
         <button onclick="document.getElementById('testAnalysisModal').classList.add('hidden')" class="text-gray-400 hover:text-red-500 text-2xl transition"><i class="fa-solid fa-xmark"></i></button>
       </div>
       
-      <!-- Loader State -->
       <div id="analysisLoader" class="text-center py-6 text-gray-400 shrink-0">
         <i class="fa-solid fa-spinner fa-spin text-3xl mb-2 text-indigo-500"></i>
         <p class="text-xs font-medium">Analyzing performance...</p>
       </div>
       
-      <!-- Content State -->
       <div id="analysisContent" class="hidden flex-col flex-1 overflow-hidden mt-2">
         
-        <!-- Score Highlights -->
         <div class="flex gap-3 mb-5 shrink-0">
           <div class="flex-1 bg-indigo-50 border border-indigo-100 p-3 rounded-xl text-center shadow-sm">
             <p class="text-[10px] text-indigo-500 font-bold uppercase tracking-wider mb-1">Your Rank</p>
@@ -233,13 +229,11 @@
           </div>
         </div>
         
-        <!-- Top Performers Section with Custom Smooth Scrollbar -->
         <div class="flex flex-col flex-1 overflow-hidden min-h-0">
           <h4 class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-1 shrink-0">
             <i class="fa-solid fa-crown text-yellow-500"></i> Top Performers
           </h4>
           <div id="analysisTop3" class="space-y-2 overflow-y-auto pr-2 pb-2 smooth-scroll overscroll-contain flex-1">
-            <!-- Dynamic List populates here -->
           </div>
         </div>
         
@@ -250,7 +244,6 @@
   <!-- 🎧 HELP / ENQUIRY MODAL -->
   <div id="helpModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex justify-center items-center z-[70] p-4 transition-opacity">
     <div class="bg-white p-6 rounded-2xl w-full max-w-sm shadow-2xl relative overflow-hidden flex flex-col">
-      <!-- Decorative Header Bar -->
       <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 to-cyan-500"></div>
       
       <div class="flex justify-between items-center mb-4 mt-2">
@@ -290,7 +283,6 @@
     </div>
     <div class="flex w-2/5 justify-evenly pb-2 pt-3">
       <button onclick="window.open('https://hstakeiteasy.github.io/quiz', '_blank')" class="flex flex-col items-center text-gray-400 hover:text-blue-500 transition"><i class="fa-solid fa-brain text-xl mb-1"></i><span class="text-[10px] font-bold tracking-wide">QUIZ</span></button>
-      <!-- REPLACED NOTICE BUTTON WITH HELP BUTTON -->
       <button onclick="openHelpModal()" class="flex flex-col items-center text-gray-400 hover:text-blue-500 transition"><i class="fa-solid fa-headset text-xl mb-1"></i><span class="text-[10px] font-bold tracking-wide">HELP</span></button>
     </div>
   </div>
@@ -322,7 +314,7 @@
     const quotes = ["Education is the most powerful weapon which you can use to change the world.", "The future belongs to those who believe in the beauty of their dreams.", "Success is not final, failure is not fatal: it is the courage to continue that counts.", "The only way to do great work is to love what you do.", "Believe you can and you're halfway there."];
     document.getElementById('dailyQuote').innerText = `"${quotes[Math.floor(Math.random() * quotes.length)]}"`;
 
-    /* ✅ WORD OF THE DAY (WOTD API) — WITH MULTI-PROXY FALLBACK FOR WEBVIEW */
+    /* ✅ WORD OF THE DAY — multi-proxy fallback (WebView safe, no Apps Script) */
     async function loadWordOfTheDay(forceRefresh = false) {
       const container = document.getElementById('wotdContent');
       if (!container) return;
@@ -333,7 +325,7 @@
         const cacheKey = 'wotd_cache_' + today;
         let data = null;
 
-        // 1) Try cache first (unless user forced refresh)
+        // 1) cache first
         if (!forceRefresh) {
           const cached = localStorage.getItem(cacheKey);
           if (cached) {
@@ -341,42 +333,45 @@
           }
         }
 
-        // 2) If no cache, try multiple sources (direct + CORS proxies)
+        // 2) try direct + proxies
         if (!data) {
           const target = `https://api.wotd.site/query?date=${today}`;
           const sources = [
-            target, // direct (works in normal browsers)
+            target,
             `https://corsproxy.io/?${encodeURIComponent(target)}`,
             `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
             `https://thingproxy.freeboard.io/fetch/${target}`,
-            `https://cors-anywhere.herokuapp.com/${target}`
+            `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`,
+            `https://cors.eu.org/${target}`
           ];
 
           for (const url of sources) {
             try {
               const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
               if (!res.ok) continue;
-              const json = await res.json();
-              // WOTD sometimes wraps in .contents when using allorigins raw? raw returns direct.
-              const parsed = json && json.word ? json : (json && json.contents ? JSON.parse(json.contents) : null);
-              if (parsed && parsed.word) {
-                data = parsed;
+              let json = await res.json();
+              if (json && json.contents && !json.word) {
+                try { json = JSON.parse(json.contents); } catch (e) {}
+              }
+              if (json && json.word) {
+                data = json;
                 try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}
                 break;
               }
             } catch (e) {
-              // try next source
               continue;
             }
           }
         }
 
-        if (!data || !data.word) {
-          throw new Error('All WOTD sources failed');
-        }
+        if (!data || !data.word) throw new Error('All sources failed');
 
-        const posBadge = data.pos ? `<span class="text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full">${escapeHtmlWotd(data.pos)}</span>` : '';
-        const ipaText = data.ipa ? `<span class="text-xs text-gray-400 font-mono">${escapeHtmlWotd(data.ipa)}</span>` : '';
+        const posBadge = data.pos
+          ? `<span class="text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full">${escapeHtmlWotd(data.pos)}</span>`
+          : '';
+        const ipaText = data.ipa
+          ? `<span class="text-xs text-gray-400 font-mono">${escapeHtmlWotd(data.ipa)}</span>`
+          : '';
 
         container.innerHTML = `
           <div class="flex flex-wrap items-baseline gap-2 mb-1">
@@ -446,7 +441,7 @@
       return d.toLocaleDateString('en-IN', {day:'2-digit', month:'2-digit', year:'numeric'});
     }
 
-    // --- UPDATED CAROUSEL LOGIC FOR 3 IMAGES ---
+    // --- CAROUSEL LOGIC FOR 3 IMAGES ---
     let currentSlide = 0;
     function goToSlide(index) {
       currentSlide = index;
@@ -467,7 +462,7 @@
     setInterval(() => {
       const inner = document.getElementById('carouselInner');
       if(inner && document.getElementById('page-home').classList.contains('active')) {
-        currentSlide = (currentSlide + 1) % 3; // Looops exactly over 3 items
+        currentSlide = (currentSlide + 1) % 3;
         goToSlide(currentSlide);
       }
     }, 4000); 
@@ -531,7 +526,7 @@
       const studentName = localStorage.getItem('studentName') || 'Student';
       document.getElementById('helpName').value = studentName;
       document.getElementById('helpForm').reset();
-      document.getElementById('helpName').value = studentName; // retain name after reset
+      document.getElementById('helpName').value = studentName;
       
       const btn = document.getElementById('helpSubmitBtn');
       btn.disabled = false;
@@ -556,7 +551,6 @@
       const message = document.getElementById('helpMessage').value;
 
       try {
-        // USING FORMSUBMIT AJAX TO PREVENT PAGE RELOAD
         const response = await fetch("https://formsubmit.co/ajax/hello@sumitaidev.com", {
             method: "POST",
             headers: { 
@@ -660,7 +654,6 @@
         if (meData.ok) {
           document.getElementById('studentName').innerText = meData.name || 'Student';
           document.getElementById('studentIdDisplay').innerText = `ID: ${meData.studentId || studentId}`;
-          // ADD THIS LINE SO THE QUIZ PORTAL AND HELP MODAL KNOW THE NAME
           localStorage.setItem('studentName', meData.name || 'Student'); 
         }
 
