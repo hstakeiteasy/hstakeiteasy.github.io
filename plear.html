@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>English Learning Course Player</title>
   <style>
     * {
@@ -13,42 +13,19 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* FIX 1: do NOT block touch scrolling on html/body */
-    html, body {
-      width: 100%;
-      height: 100%;
+    /* ✅ SAME AS YOUR DASHBOARD: body scrolls naturally, NO overflow:hidden */
+    body {
       background: #12161f;
-      overflow: hidden;
-      overscroll-behavior: none;
+      min-height: 100vh;
+      /* no overflow hidden, no position fixed */
     }
 
-    /* FIX 2: use 100% + fallback instead of only 100dvh */
-    .player-shell {
-      width: 100%;
-      height: 100%;
-      /* WebView fallback chain */
-      height: 100vh;
-      height: 100dvh;
-      max-width: 100%;
-      display: flex;
-      flex-direction: column;
-      background: #12161f;
-      overflow: hidden;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-    }
-
+    /* Video — full width, 16:9, sticky at top while scrolling (optional) */
     .video-container {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000;
-      flex-shrink: 0;
-      /* FIX: allow iframe to receive touch but prevent page-level scroll interference */
-      touch-action: manipulation;
     }
 
     .video-container iframe {
@@ -71,7 +48,6 @@
       font-size: 0.95rem;
       font-weight: 600;
       color: #eef2f8;
-      flex-shrink: 0;
     }
 
     .current-lecture-bar i {
@@ -85,38 +61,13 @@
       text-overflow: ellipsis;
     }
 
-    /* FIX 3: min-height:0 is critical for flex child to scroll */
+    /* ✅ NORMAL FLOW: list is NOT a fixed-height scroll box; the page scrolls */
     .lecture-list {
-      flex: 1 1 auto;
-      min-height: 0;
       display: flex;
       flex-direction: column;
       gap: 10px;
       padding: 12px 12px 14px 12px;
       background: #12161f;
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch; /* iOS / WebView momentum */
-      overscroll-behavior: contain;      /* FIX: don't bubble scroll to parent */
-      touch-action: pan-y;               /* FIX: allow vertical touch scroll */
-      scrollbar-width: thin;
-      scrollbar-color: #3b4a62 #1a202c;
-      position: relative;
-      /* FIX: ensure it doesn't collapse */
-      height: auto;
-    }
-
-    .lecture-list::-webkit-scrollbar {
-      width: 5px;
-    }
-
-    .lecture-list::-webkit-scrollbar-track {
-      background: #1a202c;
-    }
-
-    .lecture-list::-webkit-scrollbar-thumb {
-      background: #3b4a62;
-      border-radius: 10px;
     }
 
     .lecture-item {
@@ -129,11 +80,6 @@
       cursor: pointer;
       transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
       border: 2px solid transparent;
-      flex-shrink: 0;
-      /* FIX: prevent long-press text selection in WebView */
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-touch-callout: none;
     }
 
     .lecture-item:active {
@@ -268,7 +214,6 @@
       gap: 10px;
       color: #8c9bb0;
       font-size: 0.78rem;
-      flex-shrink: 0;
       padding-bottom: max(10px, env(safe-area-inset-bottom));
     }
 
@@ -289,96 +234,60 @@
     }
 
     @media (max-width: 520px) {
-      .lecture-item {
-        padding: 8px 10px 8px 8px;
-        gap: 12px;
-      }
-      .lecture-thumb {
-        width: 82px;
-      }
-      .lecture-title {
-        font-size: 0.88rem;
-      }
-      .lecture-instructor {
-        max-width: 110px;
-      }
-      .current-lecture-bar {
-        padding: 9px 14px;
-        font-size: 0.88rem;
-      }
-      .player-footer {
-        padding: 9px 14px;
-        font-size: 0.73rem;
-      }
+      .lecture-item { padding: 8px 10px 8px 8px; gap: 12px; }
+      .lecture-thumb { width: 82px; }
+      .lecture-title { font-size: 0.88rem; }
+      .lecture-instructor { max-width: 110px; }
+      .current-lecture-bar { padding: 9px 14px; font-size: 0.88rem; }
+      .player-footer { padding: 9px 14px; font-size: 0.73rem; }
     }
 
     @media (max-width: 380px) {
-      .lecture-thumb {
-        width: 68px;
-      }
-      .lecture-title {
-        font-size: 0.82rem;
-      }
-      .lecture-instructor {
-        display: none;
-      }
-    }
-
-    @media (max-height: 500px) and (orientation: landscape) {
-      .video-container {
-        aspect-ratio: 16 / 9;
-        max-height: 55vh;
-      }
-      .lecture-list {
-        gap: 6px;
-        padding: 8px;
-      }
-      .lecture-item {
-        padding: 6px 10px;
-      }
-      .lecture-thumb {
-        width: 72px;
-      }
+      .lecture-thumb { width: 68px; }
+      .lecture-title { font-size: 0.82rem; }
+      .lecture-instructor { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="player-shell">
-    <div class="video-container">
-      <iframe id="mainVideoFrame"
-              src="https://www.youtube.com/embed/8bJ252bB2eY?rel=0&modestbranding=1&enablejsapi=1"
-              title="English Learning Video"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowfullscreen>
-      </iframe>
+  <!-- Video at top -->
+  <div class="video-container">
+    <iframe id="mainVideoFrame"
+            src="https://www.youtube.com/embed/8bJ252bB2eY?rel=0&modestbranding=1&enablejsapi=1"
+            title="English Learning Video"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+    </iframe>
+  </div>
+
+  <!-- Current lecture label -->
+  <div class="current-lecture-bar">
+    <i>🎬</i>
+    <span id="currentLectureLabel">English Grammar: Tenses Made Easy</span>
+  </div>
+
+  <!-- Lecture list (normal flow — page scrolls) -->
+  <div class="lecture-list" id="lectureList"></div>
+
+  <!-- Footer (normal flow at bottom) -->
+  <div class="player-footer">
+    <div class="hint">
+      <span>💡</span>
+      <kbd>tap</kbd>
+      <span>any lesson to play</span>
     </div>
-
-    <div class="current-lecture-bar">
-      <i>🎬</i>
-      <span id="currentLectureLabel">English Grammar: Tenses Made Easy</span>
-    </div>
-
-    <div class="lecture-list" id="lectureList"></div>
-
-    <div class="player-footer">
-      <div class="hint">
-        <span>💡</span>
-        <kbd>tap</kbd>
-        <span>any lesson to play</span>
-      </div>
-      <div class="hint">
-        <kbd>↕</kbd>
-        <span>swipe list</span>
-      </div>
+    <div class="hint">
+      <kbd>↕</kbd>
+      <span>swipe page</span>
     </div>
   </div>
 
   <script>
     (function() {
       const lectures = [
-        { id: '1i9kcBHX2Nw', title: 'English Grammar: Tenses Made Easy', duration: '14:22', instructor: 'EnglishClass101' },
-        { id: '-s-h-eebSgw', title: 'Speak English Fluently: Daily Conversation', duration: '21:08', instructor: 'Speak English With Vanessa' },
-        { id: 'lKsvLGdoIH8', title: '100 Most Common English Words', duration: '11:45', instructor: 'English with Lucy' },
+        { id: '8bJ252bB2eY', title: 'English Grammar: Tenses Made Easy', duration: '14:22', instructor: 'EnglishClass101' },
+        { id: '1eRj0K5f3w4', title: 'Speak English Fluently: Daily Conversation', duration: '21:08', instructor: 'Speak English With Vanessa' },
+        { id: '6R4pVnF3J2I', title: '100 Most Common English Words', duration: '11:45', instructor: 'English with Lucy' },
         { id: 'o3s2z1M2e8Q', title: 'How to Improve English Pronunciation', duration: '16:30', instructor: 'mmmEnglish' },
         { id: 'zJ2h7fL9c1A', title: 'English Listening Practice: Beginner', duration: '19:50', instructor: 'Learn English with TV Series' },
         { id: 'vL2k8sP4m9T', title: 'Business English: Email Writing', duration: '13:18', instructor: 'BBC Learning English' },
@@ -433,18 +342,11 @@
           card.appendChild(thumb);
           card.appendChild(info);
 
-          // FIX: use pointerup instead of click for WebView reliability
-          card.addEventListener('pointerup', function(e) {
-            e.preventDefault();
+          card.addEventListener('click', () => {
             mainFrame.src = embedUrl(lecture.id);
             currentLabel.textContent = lecture.title;
             document.querySelectorAll('.lecture-item').forEach(el => el.classList.remove('active'));
             card.classList.add('active');
-            try {
-              card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            } catch (err) {
-              card.scrollIntoView();
-            }
           });
 
           lectureList.appendChild(card);
@@ -457,17 +359,6 @@
           currentLabel.textContent = lectures[0].title;
         }
       }
-
-      // Keyboard scroll (desktop only)
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowDown') {
-          lectureList.scrollBy({ top: 90, behavior: 'smooth' });
-          e.preventDefault();
-        } else if (e.key === 'ArrowUp') {
-          lectureList.scrollBy({ top: -90, behavior: 'smooth' });
-          e.preventDefault();
-        }
-      });
 
       renderLectures();
     })();
