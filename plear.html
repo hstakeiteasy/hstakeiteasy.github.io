@@ -13,14 +13,21 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ✅ SAME AS YOUR DASHBOARD: body scrolls naturally, NO overflow:hidden */
+    /* ✅ Same as your dashboard: body scrolls naturally, no overflow hidden */
     body {
       background: #12161f;
       min-height: 100vh;
-      /* no overflow hidden, no position fixed */
+      padding-bottom: 40px; /* space for footer hint */
     }
 
-    /* Video — full width, 16:9, sticky at top while scrolling (optional) */
+    /* ✅ VIDEO STAYS FIXED AT TOP WHILE PAGE SCROLLS */
+    .video-sticky-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #12161f;
+    }
+
     .video-container {
       position: relative;
       width: 100%;
@@ -61,7 +68,7 @@
       text-overflow: ellipsis;
     }
 
-    /* ✅ NORMAL FLOW: list is NOT a fixed-height scroll box; the page scrolls */
+    /* ✅ Lecture list — normal flow, page scrolls */
     .lecture-list {
       display: flex;
       flex-direction: column;
@@ -80,6 +87,9 @@
       cursor: pointer;
       transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
       border: 2px solid transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .lecture-item:active {
@@ -250,26 +260,26 @@
   </style>
 </head>
 <body>
-  <!-- Video at top -->
-  <div class="video-container">
-    <iframe id="mainVideoFrame"
-            src="https://www.youtube.com/embed/8bJ252bB2eY?rel=0&modestbranding=1&enablejsapi=1"
-            title="English Learning Video"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowfullscreen>
-    </iframe>
+  <!-- ✅ Sticky wrapper keeps video + label fixed at top -->
+  <div class="video-sticky-wrap">
+    <div class="video-container">
+      <iframe id="mainVideoFrame"
+              src="https://www.youtube.com/embed/8bJ252bB2eY?rel=0&modestbranding=1&enablejsapi=1"
+              title="English Learning Video"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+      </iframe>
+    </div>
+
+    <div class="current-lecture-bar">
+      <i>🎬</i>
+      <span id="currentLectureLabel">English Grammar: Tenses Made Easy</span>
+    </div>
   </div>
 
-  <!-- Current lecture label -->
-  <div class="current-lecture-bar">
-    <i>🎬</i>
-    <span id="currentLectureLabel">English Grammar: Tenses Made Easy</span>
-  </div>
-
-  <!-- Lecture list (normal flow — page scrolls) -->
+  <!-- ✅ Scrollable list (page scrolls under fixed video) -->
   <div class="lecture-list" id="lectureList"></div>
 
-  <!-- Footer (normal flow at bottom) -->
   <div class="player-footer">
     <div class="hint">
       <span>💡</span>
@@ -278,7 +288,7 @@
     </div>
     <div class="hint">
       <kbd>↕</kbd>
-      <span>swipe page</span>
+      <span>swipe list</span>
     </div>
   </div>
 
@@ -342,7 +352,8 @@
           card.appendChild(thumb);
           card.appendChild(info);
 
-          card.addEventListener('click', () => {
+          // Use click for reliability across web & WebView
+          card.addEventListener('click', function() {
             mainFrame.src = embedUrl(lecture.id);
             currentLabel.textContent = lecture.title;
             document.querySelectorAll('.lecture-item').forEach(el => el.classList.remove('active'));
