@@ -108,10 +108,20 @@
         </div>
       </div>
 
-      <!-- Quote Section -->
+      <!-- ✅ QUOTE OF THE DAY (BENGALI) — DIRECT TXT FETCH -->
       <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-5 rounded-2xl border border-blue-100 relative overflow-hidden">
         <i class="fa-solid fa-quote-left absolute -top-2 -left-2 text-6xl text-blue-500 opacity-10"></i>
-        <p id="dailyQuote" class="text-gray-700 font-medium italic text-center text-sm relative z-10">"Education is the most powerful weapon which you can use to change the world."</p>
+        <div class="flex justify-between items-center mb-2 relative z-10">
+          <h3 class="text-xs font-black text-blue-600 uppercase tracking-widest flex items-center gap-1.5">
+            <i class="fa-solid fa-feather-pointed text-blue-500"></i> Quote of the Day
+          </h3>
+          <button onclick="loadDailyQuote(true)" class="text-blue-400 hover:text-blue-600 transition text-sm w-7 h-7 rounded-full bg-white/70 border border-blue-100 flex items-center justify-center active:scale-90" title="Refresh quote">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+        <p id="dailyQuote" class="text-gray-700 font-medium italic text-center text-sm relative z-10">
+          "শিক্ষা হলো সবচেয়ে শক্তিশালী অস্ত্র, যা দিয়ে তুমি পুরো পৃথিবী বদলাতে পারো।"
+        </p>
       </div>
 
       <!-- CLICKABLE QUICK STATS BUTTONS -->
@@ -310,10 +320,7 @@
     else if (hour >= 20) greetingTxt = "Good Night,";
     document.getElementById('greeting').innerText = greetingTxt;
 
-    const quotes = ["Education is the most powerful weapon which you can use to change the world.", "The future belongs to those who believe in the beauty of their dreams.", "Success is not final, failure is not fatal: it is the courage to continue that counts.", "The only way to do great work is to love what you do.", "Believe you can and you're halfway there."];
-    document.getElementById('dailyQuote').innerText = `"${quotes[Math.floor(Math.random() * quotes.length)]}"`;
-
-    /* ✅ WORD OF THE DAY — DIRECT FETCH FROM YOUR GITHUB TXT (NO PROXY, NO API) */
+    /* ✅ WORD OF THE DAY — DIRECT FETCH FROM YOUR GITHUB TXT */
     async function loadWordOfTheDay(forceRefresh = false) {
       const container = document.getElementById('wotdContent');
       if (!container) return;
@@ -324,7 +331,6 @@
         const cacheKey = 'wotd_cache_' + today;
         let data = null;
 
-        // 1) Cache first (fast, no network)
         if (!forceRefresh) {
           const cached = localStorage.getItem(cacheKey);
           if (cached) {
@@ -332,11 +338,8 @@
           }
         }
 
-        // 2) Fetch from YOUR github txt file only
         if (!data) {
-          // 👇 Your txt file on GitHub Pages
           const WOTD_TXT_URL = 'https://hstakeiteasy.github.io/wotd.txt';
-
           const res = await fetch(WOTD_TXT_URL + '?_t=' + Date.now(), { cache: 'no-store' });
           if (!res.ok) throw new Error('WOTD txt fetch failed: ' + res.status);
 
@@ -377,7 +380,6 @@
       }
     }
 
-    /* Parse the txt file for a specific date */
     function parseWotdTxt(text, targetDate) {
       const lines = text.split(/\r?\n/);
       let firstValid = null;
@@ -397,8 +399,8 @@
           definition: defParts.join(' | ')
         };
 
-        if (date === targetDate) return entry;   // exact match for today
-        if (!firstValid) firstValid = entry;      // fallback
+        if (date === targetDate) return entry;
+        if (!firstValid) firstValid = entry;
       }
 
       return firstValid;
@@ -413,8 +415,74 @@
         .replace(/'/g, "&#39;");
     }
 
-    // Load Word of the Day on page start
+    // Load WOTD on page start
     loadWordOfTheDay();
+
+    /* ✅ QUOTE OF THE DAY (BENGALI) — DIRECT FETCH FROM YOUR GITHUB TXT */
+    async function loadDailyQuote(forceRefresh = false) {
+      const quoteEl = document.getElementById('dailyQuote');
+      if (!quoteEl) return;
+
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const cacheKey = 'quote_cache_' + today;
+        let quoteData = null;
+
+        if (!forceRefresh) {
+          const cached = localStorage.getItem(cacheKey);
+          if (cached) {
+            try { quoteData = JSON.parse(cached); } catch (e) { quoteData = null; }
+          }
+        }
+
+        if (!quoteData) {
+          const QUOTE_TXT_URL = 'https://hstakeiteasy.github.io/quote.txt';
+          const res = await fetch(QUOTE_TXT_URL + '?_t=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('Quote txt fetch failed: ' + res.status);
+
+          const text = await res.text();
+          const parsed = parseQuoteTxt(text, today);
+          if (!parsed) throw new Error('No quote for ' + today);
+
+          quoteData = parsed;
+          try { localStorage.setItem(cacheKey, JSON.stringify(quoteData)); } catch (e) {}
+        }
+
+        let display = `"${quoteData.quote}"`;
+        if (quoteData.author) display += ` — ${quoteData.author}`;
+        quoteEl.innerText = display;
+      } catch (err) {
+        console.error('Quote fetch failed:', err);
+        // Silent fallback — keep the default Bengali quote already in HTML
+      }
+    }
+
+    function parseQuoteTxt(text, targetDate) {
+      const lines = text.split(/\r?\n/);
+      let firstValid = null;
+
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line || line.startsWith('#')) continue;
+        const parts = line.split('|').map(s => s.trim());
+        if (parts.length < 2) continue;
+
+        const [date, quote, ...authorParts] = parts;
+        const entry = {
+          date: date,
+          quote: quote,
+          author: authorParts.join(' | ')
+        };
+
+        if (date === targetDate) return entry;
+        if (!firstValid) firstValid = entry;
+      }
+
+      return firstValid;
+    }
+
+    // Load Quote on page start
+    loadDailyQuote();
 
     function nav(pageId) {
       document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
