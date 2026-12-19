@@ -322,18 +322,18 @@
     const quotes = ["Education is the most powerful weapon which you can use to change the world.", "The future belongs to those who believe in the beauty of their dreams.", "Success is not final, failure is not fatal: it is the courage to continue that counts.", "The only way to do great work is to love what you do.", "Believe you can and you're halfway there."];
     document.getElementById('dailyQuote').innerText = `"${quotes[Math.floor(Math.random() * quotes.length)]}"`;
 
-    /* ✅ WORD OF THE DAY (WOTD API) */
+    /* ✅ WORD OF THE DAY (WOTD API) — WITH MULTI-PROXY FALLBACK FOR WEBVIEW */
     async function loadWordOfTheDay(forceRefresh = false) {
       const container = document.getElementById('wotdContent');
       if (!container) return;
       container.innerHTML = `<p class="text-sm text-gray-400 font-medium"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading word of the day...</p>`;
 
       try {
-        // Cache today's word in localStorage to avoid unnecessary API calls (rate limit: 10/min)
         const today = new Date().toISOString().slice(0, 10);
         const cacheKey = 'wotd_cache_' + today;
         let data = null;
 
+        // 1) Try cache first (unless user forced refresh)
         if (!forceRefresh) {
           const cached = localStorage.getItem(cacheKey);
           if (cached) {
@@ -341,17 +341,38 @@
           }
         }
 
+        // 2) If no cache, try multiple sources (direct + CORS proxies)
         if (!data) {
-          const res = await fetch(`https://api.wotd.site/query?date=${today}`, {
-            headers: { 'Accept': 'application/json' }
-          });
-          if (!res.ok) throw new Error('WOTD API error');
-          data = await res.json();
-          try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}
+          const target = `https://api.wotd.site/query?date=${today}`;
+          const sources = [
+            target, // direct (works in normal browsers)
+            `https://corsproxy.io/?${encodeURIComponent(target)}`,
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
+            `https://thingproxy.freeboard.io/fetch/${target}`,
+            `https://cors-anywhere.herokuapp.com/${target}`
+          ];
+
+          for (const url of sources) {
+            try {
+              const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+              if (!res.ok) continue;
+              const json = await res.json();
+              // WOTD sometimes wraps in .contents when using allorigins raw? raw returns direct.
+              const parsed = json && json.word ? json : (json && json.contents ? JSON.parse(json.contents) : null);
+              if (parsed && parsed.word) {
+                data = parsed;
+                try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}
+                break;
+              }
+            } catch (e) {
+              // try next source
+              continue;
+            }
+          }
         }
 
         if (!data || !data.word) {
-          throw new Error('No word data');
+          throw new Error('All WOTD sources failed');
         }
 
         const posBadge = data.pos ? `<span class="text-[10px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full">${escapeHtmlWotd(data.pos)}</span>` : '';
