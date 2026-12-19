@@ -14,12 +14,16 @@
       overscroll-behavior-y: none !important;
     }
     
-    /* MODAL SCROLL PHYSICS - THICK SCROLLBAR FOR TOUCH */
+    /* ✅ FIX: Modal scroll area — reliable touch scrolling in WebView */
     .modal-scroll-area {
       overflow-y: auto;
-      -webkit-overflow-scrolling: touch; 
-      overscroll-behavior-y: contain; 
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
       touch-action: pan-y;
+      min-height: 0; /* critical for flex child to scroll */
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .modal-scroll-area::-webkit-scrollbar { width: 16px; }
@@ -36,6 +40,14 @@
     .screen { display: none; animation: fadeIn 0.3s ease-in-out; }
     .screen.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ✅ FIX: Analysis modal — allow flex child to actually scroll */
+    #analysisModal .modal-sheet {
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
   </style>
 </head>
 <body class="text-gray-800 p-4 md:p-8 flex justify-center min-h-screen items-start pt-10">
@@ -153,8 +165,8 @@
   </div>
 
   <!-- ANALYSIS MODAL POPUP -->
-  <div id="analysisModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex justify-center items-center z-[100] p-4 transition-opacity">
-    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col max-h-[85vh]">
+  <div id="analysisModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden justify-center items-center z-[100] p-4 transition-opacity">
+    <div class="modal-sheet bg-white rounded-3xl w-full max-w-md shadow-2xl relative overflow-hidden">
       <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 to-purple-600 z-10"></div>
       <div class="flex justify-between items-center p-6 border-b border-gray-100 shrink-0">
         <h3 class="text-xl font-black text-gray-800"><i class="fa-solid fa-magnifying-glass-chart text-indigo-500 mr-2"></i>Session Analysis</h3>
@@ -165,7 +177,7 @@
   </div>
 
   <!-- FEEDBACK MODAL POPUP (Powered by FormSubmit.co) -->
-  <div id="feedbackModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden flex justify-center items-center z-[110] p-4 transition-opacity">
+  <div id="feedbackModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden justify-center items-center z-[110] p-4 transition-opacity">
     <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl relative overflow-hidden flex flex-col">
       <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-indigo-600 z-10"></div>
       <div class="flex justify-between items-center p-6 border-b border-gray-100 shrink-0">
@@ -441,9 +453,11 @@
       }
     }
 
+    /* ✅ FIXED: openAnalysis — no body overflow lock, reset scrollTop, uses flex display */
     function openAnalysis() {
-      document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden';
-      document.getElementById('analysisModal').classList.remove('hidden'); document.getElementById('analysisModal').classList.add('flex');
+      const modal = document.getElementById('analysisModal');
+      const content = document.getElementById('analysisContent');
+
       let html = '';
       quizData.forEach((q, i) => {
         const userAns = userAnswers[i];
@@ -458,19 +472,22 @@
         });
         html += `</div></div>`;
       });
-      document.getElementById('analysisContent').innerHTML = html;
+      content.innerHTML = html;
+
+      // Show modal (flex) — do NOT lock body scroll
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      // Reset scroll position to top so list starts at Q1
+      requestAnimationFrame(() => { content.scrollTop = 0; });
     }
 
     function closeAnalysis() { 
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
       document.getElementById('analysisModal').classList.add('hidden');
       document.getElementById('analysisModal').classList.remove('flex');
     }
     
     function returnHome() {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
       document.getElementById('analysisModal').classList.add('hidden');
       document.getElementById('analysisModal').classList.remove('flex');
       document.getElementById('feedbackModal').classList.add('hidden');
@@ -484,15 +501,12 @@
 
     // FEEDBACK FORM LOGIC WITH FORMSUBMIT.CO
     function openFeedback() {
-      document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden';
       document.getElementById('fbName').value = studentName;
       document.getElementById('feedbackModal').classList.remove('hidden');
       document.getElementById('feedbackModal').classList.add('flex');
     }
 
     function closeFeedback() {
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
       document.getElementById('feedbackModal').classList.add('hidden');
       document.getElementById('feedbackModal').classList.remove('flex');
     }
@@ -550,19 +564,22 @@
       }
     }
 
-    // JS TOUCH LOCK: Actively prevent browser pull-to-refresh inside modals
+    /* ✅ REMOVED broken JS touch-lock block (used changedTouches in touchmove — wrong).
+       Replaced with a correct boundary lock using touches[0]. */
     const scrollBox = document.getElementById('analysisContent');
+    let startY = 0;
     scrollBox.addEventListener('touchstart', function(e) {
-      this.allowUp = (this.scrollTop > 0);
-      this.allowDown = (this.scrollTop < this.scrollHeight - this.clientHeight);
-      this.slideBeginY = e.changedTouches[0].pageY;
-    }, { passive: false });
+      startY = e.touches[0].pageY;
+    }, { passive: true });
     scrollBox.addEventListener('touchmove', function(e) {
-      let slideStartY = e.changedTouches[0].pageY;
-      let up = (slideStartY > this.slideBeginY);
-      let down = (slideStartY < this.slideBeginY);
-      this.slideBeginY = slideStartY;
-      if ((up && !this.allowUp) || (down && !this.allowDown)) e.preventDefault();
+      const y = e.touches[0].pageY;
+      const atTop = this.scrollTop <= 0;
+      const atBottom = this.scrollTop + this.clientHeight >= this.scrollHeight - 1;
+      // Swiping down at top, or swiping up at bottom → block to prevent page bounce
+      if ((atTop && y > startY) || (atBottom && y < startY)) {
+        e.preventDefault();
+      }
+      startY = y;
     }, { passive: false });
   </script>
 </body>
