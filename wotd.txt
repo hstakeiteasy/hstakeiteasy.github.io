@@ -1,25 +1,168 @@
-# Word of the Day Data
+# Word of the Day Data (Bengali Meaning)
 # Format: DATE | WORD | PART OF SPEECH | PRONUNCIATION | MEANING
 # Lines starting with # are comments.
 # Date format: YYYY-MM-DD
 
-2026-01-01 | sesquipedalian | Noun | /ˌsɛs.kwɪ.pɪˈdeɪ.li.ən/ | A person who uses long words.
-2026-01-02 | octothorpe | Noun | /ˈɒk.toʊ.θɔːrp/ | The hash or square symbol (#), used mainly in telephony and computing.
-2026-01-03 | loquacious | Adjective | /loʊˈkweɪ.ʃəs/ | Talkative; chatty.
-2026-01-04 | melancholy | Noun | /ˈmɛl.ənˌkɑː.li/ | A deep, pensive, and long-lasting sadness.
-2026-01-05 | ephemeral | Adjective | /ɪˈfɛm.ər.əl/ | Lasting for a very short time.
-2026-01-06 | serendipity | Noun | /ˌsɛr.ənˈdɪp.ɪ.ti/ | The occurrence of events by chance in a happy or beneficial way.
-2026-01-07 | resilient | Adjective | /rɪˈzɪl.jənt/ | Able to withstand or recover quickly from difficult conditions.
-2026-01-08 | ubiquitous | Adjective | /juːˈbɪk.wɪ.təs/ | Present, appearing, or found everywhere.
-2026-01-09 | eloquent | Adjective | /ˈɛl.ə.kwənt/ | Fluent or persuasive in speaking or writing.
-2026-01-10 | pragmatic | Adjective | /præɡˈmæt.ɪk/ | Dealing with things sensibly and realistically.
-2026-01-11 | candor | Noun | /ˈkæn.dɚ/ | The quality of being open and honest in expression.
-2026-01-12 | meticulous | Adjective | /məˈtɪk.jə.ləs/ | Showing great attention to detail; very careful and precise.
-2026-01-13 | ambivalent | Adjective | /æmˈbɪv.ə.lənt/ | Having mixed feelings or contradictory ideas about something.
-2026-01-14 | tenacious | Adjective | /təˈneɪ.ʃəs/ | Tending to keep a firm hold of something; persistent.
-2026-01-15 | altruistic | Adjective | /ˌæl.truˈɪs.tɪk/ | Showing selfless concern for the well-being of others.
-2026-01-16 | pragmatic | Adjective | /præɡˈmæt.ɪk/ | Dealing with things sensibly and realistically.
-2026-01-17 | lucid | Adjective | /ˈluː.sɪd/ | Expressed clearly; easy to understand.
-2026-01-18 | benevolent | Adjective | /bəˈnɛv.əl.ənt/ | Well-meaning and kindly.
-2026-12-19 | intricate | Adjective | /ˈɪn.trɪ.kət/ | Very complicated or detailed.
-2026-12-20 | profound | Adjective | /prəˈfaʊnd/ | Very great or intense; deep.
+2026-12-19 | intricate | Adjective | /ˈɪn.trɪ.kət/ | অত্যন্ত জটিল বা সূক্ষ্মভাবে বিস্তারিত।
+2026-12-20 | profound | Adjective | /prəˈfaʊnd/ | অত্যন্ত গভীর বা তাৎপর্যপূর্ণ।
+2026-12-21 | resilient | Adjective | /rɪˈzɪl.jənt/ | কঠিন পরিস্থিতি থেকে দ্রুত ঘুরে দাঁড়াতে সক্ষম; স্থিতিস্থাপক।
+2026-12-22 | ephemeral | Adjective | /ɪˈfɛm.ər.əl/ | ক্ষণস্থায়ী; যা খুব অল্প সময়ের জন্য টিকে থাকে।
+2026-12-23 | serendipity | Noun | /ˌsɛr.ənˈdɪp.ɪ.ti/ | আকস্মিকভাবে কোনো সৌভাগ্যজনক বা আনন্দদায়ক কিছু খুঁজে পাওয়া।
+2026-12-24 | ubiquitous | Adjective | /juːˈbɪk.wɪ.təs/ | সর্বব্যাপী; যা সর্বত্র বিদ্যমান।
+2026-12-25 | benevolent | Adjective | /bəˈnɛv.əl.ənt/ | পরোপকারী; দয়ালু ও শুভাকাঙ্ক্ষী।
+2026-12-26 | eloquent | Adjective | /ˈɛl.ə.kwənt/ | বাগ্মী; স্পষ্ট ও প্রভাবশালীভাবে কথা বলতে বা লিখতে সক্ষম।
+2026-12-27 | pragmatic | Adjective | /præɡˈmæt.ɪk/ | বাস্তববাদী; যুক্তিসঙ্গত ও ব্যবহারিক দৃষ্টিভঙ্গিসম্পন্ন।
+2026-12-28 | meticulous | Adjective | /məˈtɪk.jə.ləs/ | অত্যন্ত খুঁতখুঁতে ও সতর্ক; প্রতিটি বিষয়ে সূক্ষ্ম মনোযোগী।
+2026-12-29 | candor | Noun | /ˈkæn.dər/ | অকপটতা; খোলামেলা ও সৎভাবে কথা বলার গুণ।
+2026-12-30 | tenacious | Adjective | /təˈneɪ.ʃəs/ | দৃঢ়প্রতিজ্ঞ; সহজে হাল না ছাড়া বা আঁকড়ে ধরে থাকার প্রবণতা।
+2026-12-31 | altruistic | Adjective | /ˌæl.truˈɪs.tɪk/ | নিঃস্বার্থ; অন্যের মঙ্গলের জন্য নিজেকে নিবেদিত করা।
+2027-01-01 | auspicious | Adjective | /ɔːˈspɪʃ.əs/ | শুভ; ভবিষ্যতের সাফল্যের ইঙ্গিতবাহী।
+2027-01-02 | lucid | Adjective | /ˈluː.sɪd/ | স্বচ্ছ ও স্পষ্ট; যা সহজেই বোঝা যায়।
+2027-01-03 | ambivalent | Adjective | /æmˈbɪv.ə.lənt/ | দোদুল্যমান; একই বিষয়ে পরস্পরবিরোধী অনুভূতি থাকা।
+2027-01-04 | loquacious | Adjective | /loʊˈkweɪ.ʃəs/ | বাচাল; অতিরিক্ত কথা বলার প্রবণতা।
+2027-01-05 | melancholy | Noun | /ˈmɛl.ənˌkɑː.li/ | গভীর ও দীর্ঘস্থায়ী বিষণ্ণতা বা মনখারাপ।
+2027-01-06 | diligent | Adjective | /ˈdɪl.ɪ.dʒənt/ | পরিশ্রমী ও মনোযোগী; নিষ্ঠার সাথে কাজ করা।
+2027-01-07 | empathy | Noun | /ˈɛm.pə.θi/ | সহমর্মিতা; অন্যের অনুভূতি ও কষ্ট নিজের মতো করে বোঝার ক্ষমতা।
+2027-01-08 | versatile | Adjective | /ˈvɜːr.sə.taɪl/ | বহুমুখী প্রতিভাসম্পন্ন; নানা ধরনের কাজে দক্ষ।
+2027-01-09 | innovate | Verb | /ˈɪn.ə.veɪt/ | উদ্ভাবন করা; নতুন কোনো ধারণা বা পদ্ধতি চালু করা।
+2027-01-10 | coherent | Adjective | /koʊˈhɪr.ənt/ | সুসংগত ও যুক্তিসঙ্গত; স্পষ্টভাবে সাজানো।
+2027-01-11 | diligent | Adjective | /ˈdɪl.ɪ.dʒənt/ | অধ্যবসায়ী; একনিষ্ঠভাবে পরিশ্রম করা।
+2027-01-12 | candid | Adjective | /ˈkæn.dɪd/ | অকপট ও স্পষ্টবাদী।
+2027-01-13 | persevere | Verb | /ˌpɜːr.səˈvɪr/ | বাধা সত্ত্বেও লক্ষ্য অর্জনে অবিচল থাকা।
+2027-01-14 | abundant | Adjective | /əˈbʌn.dənt/ | প্রচুর; বিপুল পরিমাণে বিদ্যমান।
+2027-01-15 | enigma | Noun | /ɪˈnɪɡ.mə/ | রহস্য; যা সহজে ব্যাখ্যা করা বা বোঝা যায় না।
+2027-01-16 | frugal | Adjective | /ˈfruː.ɡəl/ | মিতব্যয়ী; অর্থ বা সম্পদ ব্যবহারে সতর্ক।
+2027-01-17 | gregarious | Adjective | /ɡrɪˈɡɛr.i.əs/ | মিশুক; অন্যদের সঙ্গ পছন্দ করে এমন।
+2027-01-18 | harmony | Noun | /ˈhɑːr.mə.ni/ | সম্প্রীতি বা সামঞ্জস্য; মিলেমিশে থাকার অবস্থা।
+2027-01-19 | impeccable | Adjective | /ɪmˈpɛk.ə.bəl/ | নিখুঁত; কোনো ত্রুটি নেই এমন।
+2027-01-20 | jubilant | Adjective | /ˈdʒuː.bɪ.lənt/ | উল্লসিত; সাফল্যের আনন্দে উদ্বেলিত।
+2027-01-21 | keen | Adjective | /kiːn/ | প্রখর বা অত্যন্ত আগ্রহী।
+2027-01-22 | luminous | Adjective | /ˈluː.mɪ.nəs/ | উজ্জ্বল বা দীপ্তিময়; আলো ছড়ায় এমন।
+2027-01-23 | magnanimous | Adjective | /mæɡˈnæn.ɪ.məs/ | উদারচেতা; বিশেষ করে প্রতিপক্ষের প্রতি ক্ষমাশীল ও মহানুভব।
+2027-01-24 | nostalgia | Noun | /nɑːˈstæl.dʒə/ | স্মৃতিকাতরতা; অতীতের সুখময় দিনের জন্য মনখারাপ।
+2027-01-25 | optimistic | Adjective | /ˌɑːp.tɪˈmɪs.tɪk/ | আশাবাদী; ভবিষ্যৎ নিয়ে ইতিবাচক দৃষ্টিভঙ্গি।
+2027-01-26 | pinnacle | Noun | /ˈpɪn.ə.kəl/ | চূড়ান্ত শিখর; সাফল্য বা উন্নতির সর্বোচ্চ পর্যায়।
+2027-01-27 | quintessential | Adjective | /ˌkwɪn.tɪˈsɛn.ʃəl/ | সর্বোৎকৃষ্ট বা আদর্শ উদাহরণস্বরূপ।
+2027-01-28 | radiant | Adjective | /ˈreɪ.di.ənt/ | উজ্জ্বল ও প্রাণবন্ত; আনন্দ বা আলোয় ঝলমলে।
+2027-01-29 | sagacious | Adjective | /səˈɡeɪ.ʃəs/ | বিচক্ষণ ও দূরদর্শী; গভীর জ্ঞানসম্পন্ন।
+2027-01-30 | tranquil | Adjective | /ˈtræŋ.kwɪl/ | শান্ত ও নিরিবিলি; কোলাহলমুক্ত।
+2027-01-31 | unanimous | Adjective | /juːˈnæn.ɪ.məs/ | সর্বসম্মত; যেখানে সবার মতামত এক।
+2027-02-01 | vivid | Adjective | /ˈvɪv.ɪd/ | প্রাণবন্ত ও স্পষ্ট; মনে গভীর ছাপ ফেলে এমন।
+2027-02-02 | whimsical | Adjective | /ˈwɪm.zɪ.kəl/ | খেয়ালি বা কৌতুকপূর্ণভাবে অদ্ভুত।
+2027-02-03 | zeal | Noun | /ziːl/ | প্রবল উৎসাহ ও উদ্দীপনা।
+2027-02-04 | adept | Adjective | /əˈdɛpt/ | অত্যন্ত দক্ষ বা পারদর্শী।
+2027-02-05 | brevity | Noun | /ˈbrɛv.ə.ti/ | সংক্ষিপ্ততা; অল্প কথায় ভাব প্রকাশের গুণ।
+2027-02-06 | catalyst | Noun | /ˈkæt.əl.ɪst/ | অনুঘটক; যা কোনো পরিবর্তন বা ঘটনাকে দ্রুততর করে।
+2027-02-07 | dauntless | Adjective | /ˈdɔːnt.ləs/ | নির্ভীক; যাকে সহজে ভয় দেখানো যায় না।
+2027-02-08 | eclectic | Adjective | /ɪˈklɛk.tɪk/ | বিচিত্র উৎস থেকে সেরা বিষয়গুলো বেছে নেওয়া।
+2027-02-09 | fortitude | Noun | /ˈfɔːr.tɪ.tuːd/ | মানসিক দৃঢ়তা; কষ্ট বা বিপদের সময় সাহস ধরে রাখা।
+2027-02-10 | gratitude | Noun | /ˈɡræt.ɪ.tuːd/ | কৃতজ্ঞতা; উপকারের প্রতি ধন্যবাদ ও শ্রদ্ধাবোধ।
+2027-02-11 | humble | Adjective | /ˈhʌm.bəl/ | বিনয়ী ও নিরহংকার।
+2027-02-12 | insightful | Adjective | /ˈɪn.saɪt.fəl/ | অন্তর্দৃষ্টিসম্পন্ন; কোনো বিষয়ে গভীর বোঝাপড়া থাকা।
+2027-02-13 | jovial | Adjective | /ˈdʒoʊ.vi.əl/ | হাসিখুশি ও প্রাণবন্ত।
+2027-02-14 | kindred | Adjective | /ˈkɪn.drɪd/ | সমভাবাপন্ন; একই ধরনের মানসিকতা বা সম্পর্কযুক্ত।
+2027-02-15 | legacy | Noun | /ˈlɛɡ.ə.si/ | উত্তরাধিকার; পূর্বসূরিদের রেখে যাওয়া কীর্তি বা ঐতিহ্য।
+2027-02-16 | mindset | Noun | /ˈmaɪnd.sɛt/ | মানসিকতা; কোনো বিষয়কে দেখার নির্দিষ্ট দৃষ্টিভঙ্গি।
+2027-02-17 | nuance | Noun | /ˈnuː.ɑːns/ | সূক্ষ্ম পার্থক্য; অর্থ বা অনুভূতির অতি সামান্য ভেদ।
+2027-02-18 | paradigm | Noun | /ˈpær.ə.daɪm/ | আদর্শ কাঠামো বা চিন্তার মূল ধারা।
+2027-02-19 | quell | Verb | /kwɛl/ | দমন করা বা শান্ত করা।
+2027-02-20 | reverence | Noun | /ˈrɛv.ər.əns/ | গভীর শ্রদ্ধা ও ভক্তি।
+2027-02-21 | solace | Noun | /ˈsɑː.ləs/ | সান্ত্বনা; দুঃখের সময় মানসিক স্বস্তি।
+2027-02-22 | tactile | Adjective | /ˈtæk.taɪl/ | স্পর্শগ্রাহ্য; যা স্পর্শ করে অনুভব করা যায়।
+2027-02-23 | unwavering | Adjective | /ʌnˈweɪ.vər.ɪŋ/ | অবিচল; যা কখনো নড়ে না বা বদলায় না।
+2027-02-24 | vibrant | Adjective | /ˈvaɪ.brənt/ | প্রাণশক্তিতে ভরপুর ও উজ্জ্বল।
+2027-02-25 | wisdom | Noun | /ˈwɪz.dəm/ | প্রজ্ঞা; অভিজ্ঞতা ও জ্ঞানের সঠিক প্রয়োগের ক্ষমতা।
+2027-02-26 | yearning | Noun | /ˈjɜːr.nɪŋ/ | তীব্র আকাঙ্ক্ষা বা ব্যাকুলতা।
+2027-02-27 | zenith | Noun | /ˈziː.nɪθ/ | শীর্ষবিন্দু; সর্বোচ্চ উন্নতি বা সাফল্যের স্থান।
+2027-02-28 | acumen | Noun | /ˈæk.jə.mən/ | তীক্ষ্ণ বুদ্ধি ও দ্রুত সঠিক সিদ্ধান্ত নেওয়ার ক্ষমতা।
+2027-03-01 | blossom | Verb | /ˈblɑː.səm/ | বিকশিত হওয়া বা ফুলের মতো ফুটে ওঠা।
+2027-03-02 | clarity | Noun | /ˈklær.ə.ti/ | স্পষ্টতা ও স্বচ্ছতা।
+2027-03-03 | dexterity | Noun | /dɛkˈstɛr.ə.ti/ | নৈপুণ্য; হাত বা মস্তিষ্কের চমৎকার দক্ষতা।
+2027-03-04 | endeavor | Noun | /ɪnˈdɛv.ər/ | আন্তরিক প্রচেষ্টা বা উদ্যোগ।
+2027-03-05 | flourish | Verb | /ˈflɜːr.ɪʃ/ | সমৃদ্ধ হওয়া বা দ্রুত উন্নতি লাভ করা।
+2027-03-06 | genuine | Adjective | /ˈdʒɛn.ju.ɪn/ | খাঁটি ও অকৃত্রিম।
+2027-03-07 | horizon | Noun | /həˈraɪ.zən/ | দিগন্ত; জ্ঞান বা অভিজ্ঞতার সীমা।
+2027-03-08 | integrity | Noun | /ɪnˈtɛɡ.rə.ti/ | সততা ও নৈতিক দৃঢ়তা।
+2027-03-09 | juxtapose | Verb | /ˌdʒʌk.stəˈpoʊz/ | তুলনার জন্য দুটি বিষয়কে পাশাপাশি রাখা।
+2027-03-10 | kinetic | Adjective | /kɪˈnɛt.ɪk/ | গতিশীল; গতির সাথে সম্পর্কিত।
+2027-03-11 | labyrinth | Noun | /ˈlæb.ə.rɪnθ/ | গোলকধাঁধা; অত্যন্ত জটিল পথ বা পরিস্থিতি।
+2027-03-12 | maverick | Noun | /ˈmæv.ər.ɪk/ | স্বাধীনচেতা ও ব্যতিক্রমী চিন্তাবিদ।
+2027-03-13 | nurture | Verb | /ˈnɜːr.tʃər/ | লালন-পালন করা বা যত্ন নিয়ে বড় করা।
+2027-03-14 | obliterate | Verb | /əˈblɪt.ə.reɪt/ | সম্পূর্ণরূপে মুছে ফেলা বা ধ্বংস করা।
+2027-03-15 | paradox | Noun | /ˈpær.ə.dɑːks/ | আপাতবিরোধী সত্য; যা শুনতে অদ্ভুত মনে হলেও সত্য।
+2027-03-16 | quandary | Noun | /ˈkwɑːn.də.ri/ | উভয়সংকট বা কিংকর্তব্যবিমূঢ় অবস্থা।
+2027-03-17 | rapport | Noun | /ræˈpɔːr/ | সুসম্পর্ক; পারস্পরিক বোঝাপড়া ও সৌহার্দ্য।
+2027-03-18 | synergy | Noun | /ˈsɪn.ər.dʒi/ | সম্মিলিত শক্তি; একসাথে কাজের ফলে বেড়ে যাওয়া ফলাফল।
+2027-03-19 | threshold | Noun | /ˈθrɛʃ.hoʊld/ | দোরগোড়া বা কোনো নতুন কিছুর প্রারম্ভিক সীমা।
+2027-03-20 | utopia | Noun | /juːˈtoʊ.pi.ə/ | কল্পরাজ্য; এমন এক আদর্শ স্থান যেখানে সবকিছু নিখুঁত।
+2027-03-21 | vanguard | Noun | /ˈvæn.ɡɑːrd/ | অগ্রদূত; নতুন ধারণা বা আন্দোলনের পথপ্রদর্শক।
+2027-03-22 | watershed | Noun | /ˈwɔː.tər.ʃɛd/ | সন্ধিক্ষণ; কোনো গুরুত্বপূর্ণ পরিবর্তনের মুহূর্ত।
+2027-03-23 | altruism | Noun | /ˈæl.tru.ɪ.zəm/ | পরার্থপরতা; নিজের স্বার্থ ত্যাগ করে অন্যের উপকার করা।
+2027-03-24 | bolster | Verb | /ˈboʊl.stər/ | শক্তিশালী করা বা সমর্থন জোগানো।
+2027-03-25 | cognitive | Adjective | /ˈkɑːɡ.nə.tɪv/ | জ্ঞানীয়; চিন্তা, শেখা ও বোঝার প্রক্রিয়ার সাথে যুক্ত।
+2027-03-26 | decisive | Adjective | /dɪˈsaɪ.sɪv/ | চূড়ান্ত বা দ্রুত সঠিক সিদ্ধান্ত নিতে সক্ষম।
+2027-03-27 | emulate | Verb | /ˈɛm.jə.leɪt/ | অনুকরণ করে সমকক্ষ হওয়ার বা ছাড়িয়ে যাওয়ার চেষ্টা করা।
+2027-03-28 | feasible | Adjective | /ˈfiː.zə.bəl/ | বাস্তবায়নযোগ্য; যা সহজেই করা সম্ভব।
+2027-03-29 | galvanize | Verb | /ˈɡæl.və.naɪz/ | উদ্দীপ্ত করা; কাউকে হঠাৎ কাজে নামার জন্য অনুপ্রাণিত করা।
+2027-03-30 | holistic | Adjective | /hoʊˈlɪs.tɪk/ | সামগ্রিক; অংশের বদলে পুরো বিষয়টিকে একসাথে দেখা।
+2027-03-31 | impetus | Noun | /ˈɪm.pɪ.təs/ | প্রেরণা বা গতিবেগ; যা কোনো কাজকে এগিয়ে নিয়ে যায়।
+2027-04-01 | judicious | Adjective | /dʒuːˈdɪʃ.əs/ | সুবিবেচক; সঠিক ও বিচক্ষণ বিচারবুদ্ধিসম্পন্ন।
+2027-04-02 | kaleidoscope | Noun | /kəˈlaɪ.də.skoʊp/ | দ্রুত পরিবর্তনশীল ও বৈচিত্র্যময় দৃশ্য বা প্যাটার্ন।
+2027-04-03 | leverage | Verb | /ˈlɛv.ər.ɪdʒ/ | কোনো কিছুকে সর্বোচ্চ সুবিধার জন্য কাজে লাগানো।
+2027-04-04 | momentum | Noun | /moʊˈmɛn.təm/ | গতিবেগ; কোনো কাজের চলমান শক্তি।
+2027-04-05 | nimble | Adjective | /ˈnɪm.bəl/ | চটপটে ও ক্ষিপ্র; দ্রুত মানিয়ে নিতে সক্ষম।
+2027-04-06 | objective | Adjective | /əbˈdʒɛk.tɪv/ | নিরপেক্ষ; ব্যক্তিগত আবেগমুক্ত ও তথ্যনির্ভর।
+2027-04-07 | pivotal | Adjective | /ˈpɪv.ə.təl/ | অত্যন্ত গুরুত্বপূর্ণ; যার ওপর অন্য অনেক কিছু নির্ভর করে।
+2027-04-08 | rationale | Noun | /ˌræʃ.əˈnæl/ | যৌক্তিক কারণ বা কোনো কাজের মূল ব্যাখ্যা।
+2027-04-09 | scrutinize | Verb | /ˈskruː.tə.naɪz/ | খুঁটিয়ে পরীক্ষা করা বা গভীরভাবে পর্যবেক্ষণ করা।
+2027-04-10 | tangible | Adjective | /ˈtæn.dʒə.bəl/ | বাস্তব ও দৃশ্যমান; যা স্পষ্টভাবে অনুভব বা পরিমাপ করা যায়।
+2027-04-11 | underpin | Verb | /ˌʌn.dərˈpɪn/ | ভিত্তি তৈরি করা বা সমর্থন দেওয়া।
+2027-04-12 | validate | Verb | /ˈvæl.ɪ.deɪt/ | সত্যতা যাচাই করা বা বৈধতা দেওয়া।
+2027-04-13 | wield | Verb | /wiːld/ | ক্ষমতা বা প্রভাব দক্ষতার সাথে প্রয়োগ করা।
+2027-04-14 | renewal | Noun | /rɪˈnuː.əl/ | নবায়ন বা নতুন করে শুরু করা।
+2027-04-15 | aesthetic | Adjective | /ɛsˈθɛt.ɪk/ | নান্দনিক; সৌন্দর্য ও শিল্পবোধের সাথে সম্পর্কিত।
+2027-04-16 | heritage | Noun | /ˈhɛr.ɪ.tɪdʒ/ | ঐতিহ্য; প্রজন্ম থেকে প্রজন্মে চলে আসা সংস্কৃতি।
+2027-04-17 | articulate | Verb | /ɑːrˈtɪk.jə.leɪt/ | স্পষ্ট ও সুন্দরভাবে নিজের ভাব প্রকাশ করা।
+2027-04-18 | chronicle | Noun | /ˈkrɑː.nɪ.kəl/ | ধারাবাহিক বিবরণ বা ঐতিহাসিক নথি।
+2027-04-19 | steadfast | Adjective | /ˈstɛd.fæst/ | অটল ও দৃঢ়; নিজের সিদ্ধান্তে স্থির থাকা।
+2027-04-20 | veracity | Noun | /vəˈræs.ə.ti/ | সত্যবাদিতা বা তথ্যের নির্ভুলতা।
+2027-04-21 | aspire | Verb | /əˈspaɪər/ | উচ্চাকাঙ্ক্ষা পোষণ করা; বড় কিছু অর্জনের স্বপ্ন দেখা।
+2027-04-22 | discern | Verb | /dɪˈsɜːrn/ | সূক্ষ্মভাবে পার্থক্য বোঝা বা উপলব্ধি করা।
+2027-04-23 | bibliophile | Noun | /ˈbɪb.li.ə.faɪl/ | বইপ্রেমী; যে বই পড়তে ও সংগ্রহ করতে ভালোবাসে।
+2027-04-24 | resolve | Noun | /rɪˈzɑːlv/ | দৃঢ় সংকল্প বা অটুট প্রতিজ্ঞা।
+2027-04-25 | valor | Noun | /ˈvæl.ər/ | বীরত্ব; বিপদের মুখে অসাধারণ সাহস।
+2027-04-26 | euphoria | Noun | /juːˈfɔːr.i.ə/ | পরম আনন্দ বা গভীর উল্লাসের অনুভূতি।
+2027-04-27 | narrative | Noun | /ˈnær.ə.tɪv/ | আখ্যান বা গল্প বলার ধরন।
+2027-04-28 | autonomy | Noun | /ɔːˈtɑː.nə.mi/ | স্বায়ত্তশাসন; নিজের সিদ্ধান্ত নিজে নেওয়ার স্বাধীনতা।
+2027-04-29 | beacon | Noun | /ˈbiː.kən/ | আলোকবর্তিকা; যা অন্যদের পথ দেখায় বা অনুপ্রেরণা দেয়।
+2027-04-30 | dawn | Noun | /dɔːn/ | ভোর বা কোনো নতুন যুগের সূচনা।
+2027-05-01 | dignity | Noun | /ˈdɪɡ.nə.ti/ | মর্যাদা ও আত্মসম্মানবোধ।
+2027-05-02 | toil | Noun | /tɔɪl/ | কঠোর ও নিরলস পরিশ্রম।
+2027-05-03 | industrious | Adjective | /ɪnˈdʌs.tri.əs/ | অত্যন্ত পরিশ্রমী ও কর্মঠ।
+2027-05-04 | passion | Noun | /ˈpæʃ.ən/ | প্রবল অনুরাগ বা গভীর ভালোবাসা।
+2027-05-05 | dedication | Noun | /ˌdɛd.ɪˈkeɪ.ʃən/ | নিষ্ঠা ও একনিষ্ঠ আত্মনিয়োগ।
+2027-05-06 | persistence | Noun | /pərˈsɪs.təns/ | অধ্যবসায়; বাধা সত্ত্বেও লেগে থাকা।
+2027-05-07 | gradual | Adjective | /ˈɡrædʒ.u.əl/ | ক্রমশ; ধীরে ধীরে ঘটে এমন।
+2027-05-08 | pioneer | Noun | /ˌpaɪ.əˈnɪr/ | পথিকৃৎ; যে প্রথম কোনো নতুন পথ বা ক্ষেত্র তৈরি করে।
+2027-05-09 | prudence | Noun | /ˈpruː.dəns/ | বিচক্ষণতা ও সতর্কতা; ভবিষ্যতের কথা ভেবে সিদ্ধান্ত নেওয়া।
+2027-05-10 | virtue | Noun | /ˈvɜːr.tʃuː/ | সদ্গুণ বা উচ্চ নৈতিক মানদণ্ড।
+2027-05-11 | esteem | Noun | /ɪˈstiːm/ | গভীর শ্রদ্ধা ও সম্মান।
+2027-05-12 | authentic | Adjective | /ɔːˈθɛn.tɪk/ | আসল, খাঁটি ও বিশ্বাসযোগ্য।
+2027-05-13 | unique | Adjective | /juːˈniːk/ | অনন্য; যার মতো আর কেউ বা কিছু নেই।
+2027-05-14 | introspection | Noun | /ˌɪn.trəˈspɛk.ʃən/ | আত্মবিশ্লেষণ; নিজের মন ও কাজকে গভীরভাবে পর্যালোচনা করা।
+2027-05-15 | grit | Noun | /ɡrɪt/ | অদম্য সাহস ও চারিত্রিক দৃঢ়তা।
+2027-05-16 | ambition | Noun | /æmˈbɪʃ.ən/ | উচ্চাকাঙ্ক্ষা; সাফল্য অর্জনের তীব্র ইচ্ছা।
+2027-05-17 | adversity | Noun | /ædˈvɜːr.sə.ti/ | প্রতিকূলতা; কঠিন বা দুর্ভাগ্যজনক পরিস্থিতি।
+2027-05-18 | evolve | Verb | /ɪˈvɑːlv/ | বিবর্তিত হওয়া বা ধাপে ধাপে উন্নত হওয়া।
+2027-05-19 | foresight | Noun | /ˈfɔːr.saɪt/ | দূরদর্শিতা; ভবিষ্যতের ঘটনা আগে থেকে অনুমান করার ক্ষমতা।
+2027-05-20 | erudite | Adjective | /ˈɛr.ju.daɪt/ | পাণ্ডিত্যপূর্ণ; গভীর জ্ঞান ও পড়াশোনাসম্পন্ন।
+2027-05-21 | fortitude | Noun | /ˈfɔːr.tɪ.tuːd/ | বিপদের মুখে ধৈর্য ও মানসিক শক্তি।
+2027-05-22 | relentless | Adjective | /rɪˈlɛnt.ləs/ | নিরলস ও অদম্য; কখনো থামে না এমন।
+2027-05-23 | finesse | Noun | /fɪˈnɛs/ | সূক্ষ্ম দক্ষতা ও কৌশল; কোনো কাজ অত্যন্ত সুন্দরভাবে করার ক্ষমতা।
+2027-05-24 | mindfulness | Noun | /ˈmaɪnd.fəl.nəs/ | সচেতনতা; বর্তমান মুহূর্তে সম্পূর্ণ মনোযোগী থাকা।
+2027-05-25 | potential | Noun | /pəˈtɛn.ʃəl/ | সম্ভাবনা; ভবিষ্যতে বড় কিছু করার সুপ্ত ক্ষমতা।
+2027-05-26 | benevolence | Noun | /bəˈnɛv.ə.ləns/ | পরোপকারিতা ও দয়াশীলতা।
+2027-05-27 | fidelity | Noun | /fɪˈdɛl.ə.ti/ | বিশ্বস্ততা ও প্রতিশ্রুতির প্রতি অটুট নিষ্ঠা।
+2027-05-28 | rectitude | Noun | /ˈrɛk.tɪ.tuːd/ | ন্যায়পরায়ণতা ও নৈতিক সততা।
+2027-05-29 | culmination | Noun | /ˌkʌl.məˈneɪ.ʃən/ | চূড়ান্ত পরিণতি বা দীর্ঘ প্রচেষ্টার শীর্ষবিন্দু।
+2027-05-30 | triumph | Noun | /ˈtraɪ.əmf/ | মহাবিজয় বা দারুণ সাফল্য।
